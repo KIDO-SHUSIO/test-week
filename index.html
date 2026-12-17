@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEAN BULK 4W — 3D IK Form Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #182235;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-soft: #38bdf8;
+      --yellow: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+    }
+    body { min-height: 100vh; display: flex; justify-content: center; overscroll-behavior-y: none; }
+    .app-shell {
+      width: 100%; max-width: 520px; min-height: 100vh;
+      display: flex; flex-direction: column;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .tabular { font-variant-numeric: tabular-nums; font-family: 'Inter', 'Noto Sans Thai', sans-serif; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, var(--blue-soft));
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-title span { color: var(--yellow); }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .week-pills {
+      display: flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 2px; gap: 2px;
+    }
+    .week-pill { padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--muted); transition: .15s; }
+    .week-pill.active { background: var(--blue); color: #fff; }
+
+    main { flex: 1; padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .card-alt { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .hero {
+      background: linear-gradient(145deg, #0f172a, #172554);
+      border: 1px solid #1e3a8a; border-radius: 18px; padding: 16px;
+    }
+    .row { display: flex; align-items: center; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; }
+    .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; }
+    .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
+    .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .w-full { width: 100%; }
+
+    .text-xs { font-size: 11px; } .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; } .text-lg { font-size: 18px; } .text-xl { font-size: 22px; }
+    .muted { color: var(--muted); } .bold { font-weight: 700; } .extrabold { font-weight: 800; }
+    .text-yellow { color: var(--yellow); } .text-blue { color: var(--blue-soft); } .text-green { color: var(--green); }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .badge-yellow { background: rgba(250, 204, 21, 0.14); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.14); color: var(--blue-soft); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      transition: transform .1s, opacity .15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), #1d4ed8); color: #fff; box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25); }
+    .btn-yellow { background: linear-gradient(135deg, #fde047, var(--yellow)); color: #090d16; box-shadow: 0 4px 12px rgba(250, 204, 21, 0.2); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-ghost { background: var(--card-alt); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; }
+    .btn-yt { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+    .btn-active-pill { background: var(--blue) !important; border-color: var(--blue-soft) !important; color: #fff !important; }
+
+    .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+
+    .day-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; transition: .15s;
+    }
+    .day-row.today { border-color: var(--blue-soft); background: rgba(56, 189, 248, 0.08); }
+    .day-row.done { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.06); }
+    .day-row.selected { border-color: var(--yellow); background: rgba(250, 204, 21, 0.12); }
+    .day-chip {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; background: var(--card-alt); color: var(--muted); flex-shrink: 0;
+    }
+    .day-row.today .day-chip { background: var(--blue); color: #fff; }
+    .day-row.done .day-chip { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+
+    .tabs-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .pill-tab {
+      flex-shrink: 0; padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    details.warmup { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    details.warmup summary {
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-size: 13px; font-weight: 700; list-style: none;
+    }
+    details.warmup summary::-webkit-details-marker { display: none; }
+    .warmup-body { padding: 8px 14px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+
+    .ex-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ex-card.all-done { border-color: rgba(34, 197, 94, 0.55); }
+    .ex-idx {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: rgba(250, 204, 21, 0.16); color: var(--yellow);
+      font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ex-card.all-done .ex-idx { background: var(--green); color: #052e16; }
+
+    .set-row {
+      display: grid; grid-template-columns: 32px 1fr 1fr 44px; gap: 6px; align-items: center;
+      padding: 6px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .set-row.done { background: rgba(34, 197, 94, 0.08); border-color: rgba(34, 197, 94, 0.45); }
+    .input {
+      width: 100%; height: 36px; border-radius: 9px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 0 10px; font-size: 13px; font-weight: 600; outline: none;
+    }
+    .input:focus { border-color: var(--blue-soft); }
+    .input-center { text-align: center; padding: 0 4px; }
+    .check-btn {
+      width: 44px; height: 36px; border-radius: 9px;
+      background: var(--card-alt); border: 1px solid var(--border); color: var(--muted);
+      font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .set-row.done .check-btn { background: var(--green); border-color: var(--green); color: #052e16; }
+
+    .hold-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+    }
+
+    .rest-bar {
+      position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 496px; z-index: 40;
+      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.6); border-radius: 16px;
+      padding: 10px 12px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+    .rest-bar.show { display: flex; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; z-index: 30;
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); height: 64px; }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748b; font-size: 11px; font-weight: 600; }
+    .nav-btn.active { color: var(--yellow); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center; padding: 10px;
+    }
+    .modal-overlay.show { display: flex; }
+    @media (min-width: 560px) { .modal-overlay { align-items: center; } }
+    .modal-card {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 14px; animation: fadeUp .18s ease-out;
+    }
+    .viewport-3d {
+      position: relative; width: 100%; height: 295px;
+      border-radius: 14px; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #17233b 0%, #090d16 100%);
+      border: 1px solid #263554; touch-action: none; user-select: none;
+    }
+    .viewport-3d canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    .viewport-3d canvas:active { cursor: grabbing; }
+    .vp-phase {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(11, 17, 32, 0.86); backdrop-filter: blur(6px);
+      border: 1px solid rgba(250, 204, 21, 0.45); color: var(--yellow);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .vp-progress {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .vp-progress-bar { height: 100%; width: 0%; background: var(--yellow); }
+    .vp-zoom {
+      position: absolute; right: 10px; bottom: 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .vp-zoom button {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(17, 24, 39, 0.88); border: 1px solid var(--border);
+      color: #fff; font-size: 15px; font-weight: 800;
+    }
+    .vp-hint {
+      position: absolute; left: 10px; bottom: 12px;
+      font-size: 10px; color: #94a3b8;
+      background: rgba(11, 17, 32, 0.72); padding: 3px 8px; border-radius: 6px;
+      pointer-events: none;
+    }
+    .muscle-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: var(--card-alt); border: 1px solid rgba(34, 197, 94, 0.5); color: #fff;
+      padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      display: none; align-items: center; gap: 6px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); white-space: nowrap;
+    }
+    .toast.show { display: flex; animation: fadeUp .18s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .food-btn { text-align: left; padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); transition: .15s; }
+    .food-btn:hover { border-color: var(--blue-soft); }
+    .chart-wrap { position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; background: var(--card-alt);
+      border: 1px solid var(--yellow); color: #fff; padding: 4px 8px;
+      border-radius: 8px; font-size: 10px; font-weight: 700; display: none; white-space: nowrap; z-index: 5;
+    }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+    }
+    .auth-tab {
+      padding: 8px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      color: var(--muted); transition: .15s; text-align: center;
+    }
+    .auth-tab.active { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .input { padding-right: 38px; }
+    .eye-btn {
+      position: absolute; right: 6px; width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px;
+    }
+    .eye-btn:hover { color: var(--text); background: var(--card-alt); }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
+      cursor: pointer; user-select: none;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; margin: 0;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .badge-red { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at top center, #172554 0%, #0b1120 62%);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px 16px; overflow-y: auto;
+    }
+    .auth-screen.show { display: flex; }
+    .auth-wrap {
+      width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px;
+      animation: fadeUp .2s ease-out;
+    }
+    .auth-hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .auth-logo {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, var(--blue-soft));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.35);
+    }
+    .auth-card {
+      background: rgba(17, 24, 39, 0.96); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    .auth-link {
+      color: var(--blue-soft); font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LEAN BULK <span>4W</span></div>
+          <div id="header-sub" class="brand-sub tabular">175 ซม. · 56.15 กก. · BMI 18.3</div>
+        </div>
+      </div>
+      <div class="row gap-2">
+        <button id="cloud-pill" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:10.5px;" onclick="openAuthModal()">🔐 เข้าสู่ระบบ</button>
+        <div class="week-pills" id="week-pills"></div>
+      </div>
+    </header>
+
+    <main id="app-main"></main>
+
+    <div id="rest-bar" class="rest-bar">
+      <div class="row gap-2">
+        <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="44" height="44" viewBox="0 0 44 44" style="transform:rotate(-90deg);">
+            <circle cx="22" cy="22" r="18" stroke="#1f2937" stroke-width="4" fill="none"></circle>
+            <circle id="rest-ring" cx="22" cy="22" r="18" stroke="#facc15" stroke-width="4" fill="none" stroke-dasharray="113.1" stroke-dashoffset="0" stroke-linecap="round"></circle>
+          </svg>
+          <span id="rest-sec" class="tabular bold text-yellow" style="position:absolute;font-size:13px;">60</span>
+        </div>
+        <div>
+          <div class="text-xs muted">พักระหว่างเซ็ต</div>
+          <div class="row gap-1 mt-1">
+            <button class="btn-ghost btn-sm" style="padding:2px 6px;font-size:10px;" onclick="startRest(60)">60ว</button>
+            <button class="btn-ghost btn-sm" style="padding:2px 6px;font-size:10px;" onclick="startRest(75)">75ว</button>
+            <button class="btn-ghost btn-sm" style="padding:2px 6px;font-size:10px;" onclick="startRest(90)">90ว</button>
+          </div>
+        </div>
+      </div>
+      <div class="row gap-1">
+        <button class="btn-ghost btn-sm" onclick="adjustRest(-15)">-15</button>
+        <button class="btn-ghost btn-sm" onclick="adjustRest(15)">+15</button>
+        <button id="rest-pause-btn" class="btn-primary btn-sm" onclick="toggleRestPause()">❚❚</button>
+        <button class="btn-danger btn-sm" onclick="stopRest()">ข้าม</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="nav-grid" id="bottom-nav">
+        <button class="nav-btn" data-tab="home" onclick="switchTab('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>หน้าหลัก</span>
+        </button>
+        <button class="nav-btn" data-tab="workout" onclick="switchTab('workout')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>
+          <span>ฝึกวันนี้</span>
+        </button>
+        <button class="nav-btn" data-tab="nutrition" onclick="switchTab('nutrition')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          <span>โภชนาการ</span>
+        </button>
+        <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>ความคืบหน้า</span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="modal-3d" class="modal-overlay">
+      <div class="modal-card col gap-3">
+        <div class="between">
+          <div style="min-width:0;">
+            <div id="m3d-title" class="text-base bold" style="line-height:1.25;">ชื่อท่า</div>
+            <div class="row gap-1 mt-1" style="flex-wrap:wrap;">
+              <span class="badge badge-yellow"><span class="muscle-dot" style="background:var(--yellow);"></span><span id="m3d-primary">กล้ามเนื้อหลัก</span></span>
+              <span class="badge badge-blue"><span class="muscle-dot" style="background:var(--blue-soft);"></span><span id="m3d-secondary">กล้ามเนื้อรอง</span></span>
+            </div>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="close3DModal()">✕</button>
+        </div>
+
+        <div id="viewport-3d" class="viewport-3d">
+          <div id="vp-phase" class="vp-phase">เตรียมท่า</div>
+          <div class="vp-hint">ลากหมุน 360° · ซูมได้</div>
+          <div class="vp-zoom">
+            <button onclick="zoom3D(-0.35)">+</button>
+            <button onclick="zoom3D(0.35)">−</button>
+          </div>
+          <div class="vp-progress"><div id="vp-progress-bar" class="vp-progress-bar"></div></div>
+        </div>
+
+        <div class="grid-4">
+          <button class="btn btn-ghost btn-sm btn-active-pill" data-cam="iso" onclick="setCamPreset('iso')">3/4</button>
+          <button class="btn btn-ghost btn-sm" data-cam="side" onclick="setCamPreset('side')">ด้านข้าง</button>
+          <button class="btn btn-ghost btn-sm" data-cam="front" onclick="setCamPreset('front')">ด้านหน้า</button>
+          <button class="btn btn-ghost btn-sm" data-cam="top" onclick="setCamPreset('top')">ด้านบน</button>
+        </div>
+
+        <div class="between gap-2">
+          <button id="m3d-play" class="btn btn-primary btn-sm" style="flex:1;" onclick="toggle3DPlay()">⏸ หยุดชั่วคราว</button>
+          <div class="row gap-1">
+            <button class="btn btn-ghost btn-sm" data-spd="0.5" onclick="set3DSpeed(0.5)">0.5x</button>
+            <button class="btn btn-ghost btn-sm btn-active-pill" data-spd="1" onclick="set3DSpeed(1)">1x</button>
+            <button class="btn btn-ghost btn-sm" data-spd="1.5" onclick="set3DSpeed(1.5)">1.5x</button>
+          </div>
+        </div>
+
+        <a id="m3d-yt" class="btn btn-yt btn-sm w-full" href="#" target="_blank" rel="noopener noreferrer">▶ ดูคลิปคนจริง (YouTube)</a>
+
+        <div id="m3d-hold-wrap" style="display:none;">
+          <button id="m3d-hold-btn" class="btn btn-yellow w-full" onclick="startHoldFromModal()">⏱ เริ่มจับเวลาค้างท่า</button>
+        </div>
+
+        <div class="card-alt text-xs" style="border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.07);">
+          <b class="text-blue">จังหวะหายใจ:</b> <span id="m3d-breath"></span>
+        </div>
+
+        <div class="col gap-1">
+          <div class="text-xs bold">จุดเน้นฟอร์มที่ถูกต้อง</div>
+          <div id="m3d-cues" class="col gap-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+
+    <div id="auth-screen" class="auth-screen"></div>
+
+    <div id="toast" class="toast">
+      <span id="toast-icon" class="text-green">✓</span>
+      <span id="toast-msg"></span>
+    </div>
+
+    <input type="file" id="import-input" accept="application/json" style="display:none;" onchange="handleImportJSON(event)" />
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'leanBulk4W_3DIK_v1';
+    const SUPABASE_URL = 'https://bsgghsfebbwmjayoyuww.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sXsqDshnilUQiFN5fOLOKg_25A6szhI';
+    const sb = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const DAY_NAMES = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
+    const DEFAULT_SCHEDULE = ['upperA', 'lowerA', 'rest', 'upperB', 'lowerB', 'absC', 'restFull'];
+
+    const WEEK_GUIDES = {
+      1: { badge: 'จับจังหวะ', title: 'สัปดาห์ที่ 1: จับจังหวะและหาน้ำหนัก', desc: '2 ครั้งสุดท้ายรู้สึกตึงแต่ฟอร์มไม่เสีย ลงช้า 2-3 วิ ออกแรงขึ้น 1 วิ' },
+      2: { badge: 'เพิ่มครั้ง', title: 'สัปดาห์ที่ 2: เพิ่มจำนวนครั้ง', desc: 'ใช้น้ำหนักเดิม แต่พยายามทำเพิ่ม +1–2 ครั้งต่อเซ็ตจากสัปดาห์แรก' },
+      3: { badge: 'เพิ่มแรงต้าน', title: 'สัปดาห์ที่ 3: เพิ่มแรงต้าน', desc: 'ทำถึงเพดานครั้งสบายแล้วให้เพิ่มน้ำหนัก +1–2 กก. หรือสะพายเป้เพิ่มแรงต้าน' },
+      4: { badge: 'เก็บผลลัพธ์', title: 'สัปดาห์ที่ 4: เก็บผลลัพธ์', desc: 'คุมฟอร์มนิ่งสุดที่น้ำหนักใหม่ แล้วชั่งน้ำหนักเช้า + ถ่ายรูปเทียบวันแรก' }
+    };
+
+    const WARMUP_ITEMS = [
+      'หมุนไหล่ไปข้างหน้า-หลัง (30 วิ)',
+      'หมุนสะโพกและลำตัวเบาๆ (30 วิ)',
+      'แกว่งแขนเปิด-ปิดหน้าอก (30 วิ)',
+      'เดินย่ำกับที่หรือกระโดดตบเบาๆ (1–2 นาที)'
+    ];
+
+    const QUICK_FOODS = [
+      { id: 'khao_gai_yang', name: 'ข้าวไก่ย่าง', kcal: 540, protein: 35, emoji: '🍗' },
+      { id: 'egg2', name: 'ไข่ต้ม 2 ฟอง', kcal: 155, protein: 12.6, emoji: '🥚' },
+      { id: 'chicken', name: 'อกไก่เซเว่น 1 ชิ้น', kcal: 130, protein: 25, emoji: '🥩' },
+      { id: 'milkhi', name: 'นมโปรตีนสูง 1 ขวด', kcal: 210, protein: 28, emoji: '🥛' },
+      { id: 'khao_khai_jiao', name: 'ข้าวไข่เจียว 2 ฟอง', kcal: 510, protein: 17, emoji: '🍳' },
+      { id: 'banana', name: 'กล้วยหอม 1 ลูก', kcal: 105, protein: 1.3, emoji: '🍌' },
+      { id: 'soymilk', name: 'นมถั่วเหลือง 1 กล่อง', kcal: 160, protein: 10, emoji: '🥤' },
+      { id: 'peanut', name: 'ถั่วลิสงอบ 1 ซองเล็ก', kcal: 180, protein: 8, emoji: '🥜' }
+    ];
+
+    const EXERCISES = {
+      push_up: {
+        name: 'วิดพื้น (Push-up)', en: 'push up', primary: 'อก', secondary: 'หลังแขน, ไหล่หน้า',
+        pBones: ['torsoUpper'], sBones: ['upperArmL', 'upperArmR', 'foreArmL', 'foreArmR'],
+        sets: 3, target: '8–15 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'BW',
+        breath: 'หายใจเข้าตอนลดอกลง · หายใจออกตอนดันขึ้น',
+        cues: ['ลำตัวตรงเป็นเส้นเดียวจากส้นเท้าถึงศีรษะ เกร็งท้องและก้น', 'กางศอกเฉียงออกด้านหลัง ~45°', 'ลดอกลงเกือบแตะพื้นแล้วดันขึ้นเต็มแขน']
+      },
+      decline_push_up: {
+        name: 'Decline Push-up', en: 'decline push up', primary: 'อกบน', secondary: 'ไหล่หน้า, หลังแขน',
+        pBones: ['torsoUpper'], sBones: ['upperArmL', 'upperArmR', 'foreArmL', 'foreArmR'],
+        sets: 3, target: '8–12 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'BW',
+        breath: 'หายใจเข้าตอนลดตัวลง · หายใจออกตอนดันขึ้น',
+        cues: ['วางปลายเท้าบนกล่องหรือขอบเตียงที่มั่นคง', 'เกร็งแกนกลางไม่ให้หลังล่างแอ่น', 'ลดอกบนลงช้าๆ แล้วดันขึ้นเต็มแรง']
+      },
+      floor_press: {
+        name: 'Dumbbell Floor Press', en: 'dumbbell floor press', primary: 'อก', secondary: 'หลังแขน, ไหล่หน้า',
+        pBones: ['torsoUpper'], sBones: ['upperArmL', 'upperArmR', 'foreArmL', 'foreArmR'],
+        sets: 3, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจเข้าตอนลดศอกแตะพื้น · หายใจออกตอนดันขึ้น',
+        cues: ['นอนราบบนพื้น ชันเข่าเท้าวางมั่นคง', 'กางศอก ~45° แตะพื้นเบาๆ แขนท่อนล่างตั้งฉาก', 'ดันดัมเบลขึ้นตรงเหนือหน้าอก']
+      },
+      one_arm_row: {
+        name: 'One-Arm Dumbbell Row (ซ้าย/ขวา)', en: 'one arm dumbbell row', primary: 'แผ่นหลัง', secondary: 'หน้าแขน, ไหล่หลัง',
+        pBones: ['torsoUpper', 'torsoLower'], sBones: ['upperArmR', 'foreArmR'],
+        sets: 3, target: '10–12 / ข้าง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจออกตอนดึงดัมเบลขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['มือและเข่าซ้ายค้ำกล่อง หลังตรงเฉียงเล็กน้อย', 'ดึงดัมเบลตรงขึ้นข้างเอวขวา (ทำสลับซ้าย-ขวา)', 'บีบสะบักค้าง 1 วินาทีที่จุดสูงสุด']
+      },
+      bent_over_row: {
+        name: 'Bent-Over Dumbbell Row', en: 'bent over dumbbell row', primary: 'แผ่นหลังหนา', secondary: 'หน้าแขน, หลังล่าง',
+        pBones: ['torsoUpper', 'torsoLower'], sBones: ['upperArmL', 'upperArmR', 'foreArmL', 'foreArmR'],
+        sets: 3, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจออกตอนดึงเข้าหาเอว · หายใจเข้าตอนเหยียดลง',
+        cues: ['พับสะโพกโน้มตัว ~45° หลังตรง ย่อเข่าเล็กน้อย', 'ดึงดัมเบลสองข้างตรงเข้าหาชายโครง/เอว', 'ศอกชิดลำตัว ไม่เหวี่ยงหลังช่วย']
+      },
+      shoulder_press: {
+        name: 'Dumbbell Shoulder Press', en: 'standing dumbbell shoulder press', primary: 'ไหล่หน้า/ข้าง', secondary: 'หลังแขน',
+        pBones: ['upperArmL', 'upperArmR'], sBones: ['foreArmL', 'foreArmR', 'torsoUpper'],
+        sets: 3, target: '8–12 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจออกตอนดันขึ้นเหนือหัว · หายใจเข้าตอนลดลง',
+        cues: ['ยืนตรง เกร็งหน้าท้องไม่ให้หลังล่างแอ่น', 'ดันดัมเบลขึ้นเหนือหัวเฉียงเข้าด้านในเล็กน้อย', 'ลดลงคุมช้าจนดัมเบลอยู่ระดับข้างไหล่']
+      },
+      lateral_raise: {
+        name: 'Dumbbell Lateral Raise', en: 'dumbbell lateral raise', primary: 'ไหล่ข้าง', secondary: 'บ่า',
+        pBones: ['upperArmL', 'upperArmR'], sBones: ['neck', 'foreArmL', 'foreArmR'],
+        sets: 3, target: '12–15 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'light',
+        breath: 'หายใจออกตอนกางแขนขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['โน้มตัวเล็กน้อย 5° งอศอกคลายๆ ตลอดท่า', 'กางแขนออกเฉียงมาข้างหน้า ~20° แค่ระดับไหล่', 'ไม่ยักไหล่และไม่เหวี่ยงตัวช่วย']
+      },
+      rear_delt_fly: {
+        name: 'Dumbbell Rear Delt Fly', en: 'bent over rear delt fly', primary: 'ไหล่หลัง', secondary: 'แผ่นหลังบน',
+        pBones: ['upperArmL', 'upperArmR'], sBones: ['torsoUpper', 'torsoLower'],
+        sets: 3, target: '12–15 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'light',
+        breath: 'หายใจออกตอนกางแขนขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['พับสะโพก ~45° หลังตรง นิ่งสนิท', 'กางแขนออกด้านข้างกว้างระดับหัวไหล่', 'บีบสะบักค้างเล็กน้อยแล้วลดลงช้าๆ']
+      },
+      bicep_curl: {
+        name: 'Dumbbell Bicep Curl', en: 'dumbbell bicep curl', primary: 'หน้าแขน', secondary: 'แขนท่อนล่าง',
+        pBones: ['upperArmL', 'upperArmR'], sBones: ['foreArmL', 'foreArmR'],
+        sets: 2, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'db',
+        breath: 'หายใจออกตอนพับแขนขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['ล็อกข้อศอกนิ่งข้างชายโครงตลอดทั้งเซ็ต', 'หงายฝ่ามือพับศอกยกดัมเบลเข้าหาไหล่', 'ลดแขนลงช้าๆ จนเกือบเหยียดตรง']
+      },
+      hammer_curl: {
+        name: 'Dumbbell Hammer Curl', en: 'dumbbell hammer curl', primary: 'หน้าแขน/ท่อนล่าง', secondary: 'หัวไหล่หน้า',
+        pBones: ['upperArmL', 'upperArmR', 'foreArmL', 'foreArmR'], sBones: [],
+        sets: 2, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'db',
+        breath: 'หายใจออกตอนพับศอกขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['หันฝ่ามือเข้าหากัน (Neutral Grip) ตลอดท่า', 'ศอกล็อกข้างลำตัว ไม่แกว่งไปด้านหน้า', 'คุมจังหวะขึ้น-ลงนิ่งๆ']
+      },
+      overhead_tricep_ext: {
+        name: 'Overhead Tricep Extension', en: 'overhead dumbbell tricep extension', primary: 'หลังแขน', secondary: 'ไหล่',
+        pBones: ['upperArmL', 'upperArmR'], sBones: ['foreArmL', 'foreArmR'],
+        sets: 2, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'db',
+        breath: 'หายใจเข้าตอนลดหลังหัว · หายใจออกตอนเหยียดขึ้น',
+        cues: ['จับดัมเบลอันเดียวสองมือชูเหนือหัว', 'ล็อกต้นแขนชิดข้างหู พับเฉพาะข้อศอกลงหลังศีรษะ', 'เหยียดแขนขึ้นเกร็งหลังแขนเต็มที่']
+      },
+      goblet_squat: {
+        name: 'Dumbbell Goblet Squat', en: 'dumbbell goblet squat', primary: 'ขาหน้า, ก้น', secondary: 'แกนกลาง',
+        pBones: ['thighL', 'thighR'], sBones: ['shinL', 'shinR', 'torsoLower'],
+        sets: 4, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 90, dw: 'db',
+        breath: 'หายใจเข้าตอนย่อลง · หายใจออกตอนดันยืนขึ้น',
+        cues: ['กอดดัมเบลแนวตั้งชิดอก ยืนเท้าราบมั่นคง', 'ย่อสะโพกลงลึกและไปหลังเล็กน้อย หลังตรง', 'เปิดเข่าตามแนวปลายเท้า ส้นเท้าไม่ลอย']
+      },
+      sumo_squat: {
+        name: 'Dumbbell Sumo Squat', en: 'dumbbell sumo squat', primary: 'ขาใน, ก้น', secondary: 'ขาหน้า',
+        pBones: ['thighL', 'thighR'], sBones: ['shinL', 'shinR', 'torsoLower'],
+        sets: 3, target: '12 ครั้ง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจเข้าตอนย่อลง · หายใจออกตอนยืนขึ้น',
+        cues: ['ยืนขากว้าง ปลายเท้าเฉียงออก ~45°', 'ถือดัมเบลห้อยตรงกลางระหว่างขา', 'ลำตัวตั้งตรง เปิดเข่าออกแล้วดันยืนขึ้น']
+      },
+      reverse_lunge: {
+        name: 'Dumbbell Reverse Lunge', en: 'dumbbell reverse lunge', primary: 'ขาหน้า, ก้น', secondary: 'ขาหลัง',
+        pBones: ['thighL', 'thighR'], sBones: ['shinL', 'shinR'],
+        sets: 3, target: '10 / ข้าง', unit: 'ครั้ง', rest: 75, dw: 'db',
+        breath: 'หายใจเข้าตอนก้าวถอยย่อ · หายใจออกตอนยืน',
+        cues: ['ก้าวเท้าถอยหลังแล้วย่อเข่าลงตรงๆ สลับซ้าย-ขวา', 'เข่าหลังลดใกล้พื้นโดยไม่กระแทก', 'ออกแรงดันจากส้นเท้าหน้ากลับมายืนตรง']
+      },
+      bulgarian_split_squat: {
+        name: 'Bulgarian Split Squat', en: 'bulgarian split squat', primary: 'ขาหน้า, ก้น', secondary: 'แกนกลาง',
+        pBones: ['thighL', 'thighR'], sBones: ['shinL', 'shinR', 'torsoLower'],
+        sets: 3, target: '8–10 / ข้าง', unit: 'ครั้ง', rest: 90, dw: 'db',
+        breath: 'หายใจเข้าตอนย่อลงช้าๆ · หายใจออกตอนดันขึ้น',
+        cues: ['พาดหลังเท้าหลังบนกล่อง/ขอบเตียงด้านหลัง', 'ย่อสะโพกลงจนต้นขาหน้าเกือบขนานพื้น', 'ดันจากส้นเท้าหน้าขึ้นยืนคุมสมดุล']
+      },
+      rdl: {
+        name: 'Dumbbell Romanian Deadlift', en: 'dumbbell romanian deadlift', primary: 'ขาหลัง, ก้น', secondary: 'หลังล่าง',
+        pBones: ['thighL', 'thighR', 'torsoLower'], sBones: ['torsoUpper', 'shinL', 'shinR'],
+        sets: 3, target: '10–12 ครั้ง', unit: 'ครั้ง', rest: 90, dw: 'db',
+        breath: 'หายใจเข้าตอนพับสะโพก · หายใจออกตอนยืนตรง',
+        cues: ['หลังตรงเป๊ะตลอดท่า ย่อเข่าคลายเล็กน้อย ~15°', 'ดันสะโพกไปข้างหลัง ลดดัมเบลชิดหน้าขาลงครึ่งแข้ง', 'รู้สึกตึงต้นขาหลังแล้วดันสะโพกกลับยืนตรง']
+      },
+      calf_raise: {
+        name: 'Standing Dumbbell Calf Raise', en: 'standing dumbbell calf raise', primary: 'น่อง', secondary: 'ข้อเท้า',
+        pBones: ['shinL', 'shinR'], sBones: ['thighL', 'thighR'],
+        sets: 3, target: '15–20 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'db',
+        breath: 'หายใจออกตอนเขย่งขึ้น · หายใจเข้าตอนลดส้นเท้า',
+        cues: ['ยืนตรงถือดัมเบลข้างลำตัว ไม่โยกตัว', 'เขย่งปลายเท้าขึ้นสูงสุดค้างสั้นๆ', 'ลดส้นเท้าลงช้าๆ คุมแรงต้าน']
+      },
+      single_leg_calf_raise: {
+        name: 'Single-Leg Calf Raise', en: 'single leg calf raise', primary: 'น่อง', secondary: 'การทรงตัว',
+        pBones: ['shinR'], sBones: ['thighR'],
+        sets: 3, target: '12–15 / ข้าง', unit: 'ครั้ง', rest: 60, dw: 'BW',
+        breath: 'หายใจออกตอนเขย่งขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['ยืนเขย่งทีละขา พับขาอีกข้างไว้ด้านหลัง', 'ค้างด้านบนเล็กน้อยแล้วลดส้นเท้าช้าๆ', 'แตะผนังหรือเก้าอี้ช่วยทรงตัวได้']
+      },
+      weighted_crunch: {
+        name: 'Weighted Crunch', en: 'weighted crunch', primary: 'ท้องบน/กลาง', secondary: 'แกนกลาง',
+        pBones: ['torsoUpper', 'torsoLower'], sBones: [],
+        sets: 3, target: '12–15 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'light',
+        breath: 'หายใจออกตอนม้วนตัวยกสะบัก · หายใจเข้าตอนลดลง',
+        cues: ['หลังล่างแนบพื้นตลอดเวลา ไม่ยกแบบซิตอัพ', 'ม้วนซี่โครงบนขึ้น ~35–40° กอดแผ่นน้ำหนักแนบอก', 'ค้างเกร็ง 1 วิที่จุดสูงสุดแล้วลดช้าๆ']
+      },
+      lying_leg_raise: {
+        name: 'Lying Leg Raise', en: 'lying leg raise', primary: 'ท้องล่าง', secondary: 'หน้าขา/สะโพก',
+        pBones: ['torsoLower', 'thighL', 'thighR'], sBones: ['shinL', 'shinR'],
+        sets: 3, target: '12–15 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'BW',
+        breath: 'หายใจออกตอนยกขาขึ้น · หายใจเข้าตอนลดขาลง',
+        cues: ['หลังล่างและแขนแนบพื้นกดช่วยทรงตัว', 'ยกขาเหยียดตรงขึ้นใกล้ 90°', 'ลดขาลงช้าๆ ลอยเหนือพื้นเล็กน้อยไม่กระแทก']
+      },
+      reverse_crunch: {
+        name: 'Reverse Crunch', en: 'reverse crunch', primary: 'ท้องล่าง', secondary: 'ท้องกลาง',
+        pBones: ['torsoLower'], sBones: ['thighL', 'thighR'],
+        sets: 3, target: '12–15 ครั้ง', unit: 'ครั้ง', rest: 60, dw: 'BW',
+        breath: 'หายใจออกตอนม้วนสะโพกขึ้น · หายใจเข้าตอนลดลง',
+        cues: ['งอเข่า ~90° หลังบนและศีรษะแนบพื้น', 'ม้วนเชิงกรานยกสะโพกพ้นพื้นเข้าหาอก', 'ลดสะโพกลงอย่างช้าๆ คุมแรง']
+      },
+      russian_twist: {
+        name: 'Russian Twist', en: 'russian twist with dumbbell', primary: 'ข้างท้อง (Obliques)', secondary: 'แกนกลาง',
+        pBones: ['torsoUpper', 'torsoLower'], sBones: ['upperArmL', 'upperArmR'],
+        sets: 3, target: '16–20 (รวมซ้าย-ขวา)', unit: 'ครั้ง', rest: 60, dw: 'light',
+        breath: 'หายใจออกเป็นจังหวะทุกครั้งที่บิดลำตัว',
+        cues: ['เอนหลังตรง ~45° ยกส้นเท้าลอยเหนือพื้นเล็กน้อย', 'บิดเฉพาะช่วงอกและไหล่ซ้าย-ขวา สะโพกนิ่ง', 'ถือดัมเบลยื่นห่างหน้าอก ไม่เหวี่ยงแขนอย่างเดียว']
+      },
+      plank: {
+        name: 'Plank', en: 'forearm plank proper form', primary: 'แกนกลางลำตัว', secondary: 'ไหล่, ก้น',
+        pBones: ['torsoLower', 'torsoUpper'], sBones: ['upperArmL', 'upperArmR'],
+        sets: 2, target: '45–60 วิ', unit: 'วิ', rest: 60, dw: 'BW', isHold: true, holdSec: 45,
+        breath: 'หายใจเข้า-ออกสม่ำเสมอ ไม่กลั้นหายใจ',
+        cues: ['ข้อศอกวางตรงใต้หัวไหล่ แขนท่อนล่างขนานกัน', 'เกร็งท้องและก้นให้ตัวเป็นเส้นตรงไม่แอ่น', 'ตามองลงพื้นระหว่างมือ รักษาแนวคอตรง']
+      },
+      side_plank: {
+        name: 'Side Plank', en: 'side plank proper form', primary: 'ข้างท้อง', secondary: 'แกนกลาง, ไหล่',
+        pBones: ['torsoLower', 'torsoUpper'], sBones: ['upperArmR', 'foreArmR'],
+        sets: 2, target: '30–45 วิ / ข้าง', unit: 'วิ', rest: 60, dw: 'BW', isHold: true, holdSec: 30,
+        breath: 'หายใจสม่ำเสมอตลอดเวลาที่ค้างท่า',
+        cues: ['ศอกขวาค้ำใต้ไหล่ ลำตัวตรงเป็นแนวเฉียง', 'ยกสะโพกขึ้นไม่ให้หย่อนลงใกล้พื้น', 'ทำสลับซ้าย-ขวาให้เท่ากัน']
+      },
+      dead_bug: {
+        name: 'Dead Bug', en: 'dead bug exercise', primary: 'แกนกลางลำตัว', secondary: 'ท้องล่าง',
+        pBones: ['torsoLower'], sBones: ['thighL', 'thighR', 'upperArmL', 'upperArmR'],
+        sets: 3, target: '10 / ข้าง', unit: 'ครั้ง', rest: 60, dw: 'BW',
+        breath: 'หายใจออกตอนเหยียดแขน-ขา · หายใจเข้าตอนดึงกลับ',
+        cues: ['กดหลังล่างแนบพื้นสนิทตลอดเวลา', 'เริ่มท่า Tabletop แขนตั้งตรง เข่างอ 90°', 'สลับเหยียดแขน-ขาตรงข้ามลอยเหนือพื้นช้าๆ']
+      },
+      hollow_body_hold: {
+        name: 'Hollow Body Hold', en: 'hollow body hold', primary: 'แกนกลาง/ท้องทั้งหมด', secondary: 'หน้าขา',
+        pBones: ['torsoLower', 'torsoUpper'], sBones: ['thighL', 'thighR', 'upperArmL', 'upperArmR'],
+        sets: 3, target: '30–45 วิ', unit: 'วิ', rest: 60, dw: 'BW', isHold: true, holdSec: 30,
+        breath: 'หายใจสั้นๆ ต่อเนื่อง เกร็งท้องแน่น',
+        cues: ['หลังล่างกดแนบพื้น ยกไหล่และสะบักพ้นพื้น', 'เหยียดแขนแนบหูและขาเหยียดตรงลอยเหนือพื้น', 'เกร็งค้างนิ่งเป็นทรงโค้งกล้วย']
+      }
+    };
+
+    const PROGRAMS = {
+      upperA: { id: 'upperA', name: 'Upper A + หน้าท้อง A', short: 'Upper A', duration: '45–50 นาที', type: 'main',
+        list: ['push_up', 'floor_press', 'one_arm_row', 'shoulder_press', 'lateral_raise', 'bicep_curl', 'weighted_crunch', 'lying_leg_raise', 'plank'] },
+      lowerA: { id: 'lowerA', name: 'Lower A (ขาหน้า)', short: 'Lower A', duration: '30–35 นาที', type: 'main',
+        list: ['goblet_squat', 'reverse_lunge', 'rdl', 'calf_raise'] },
+      upperB: { id: 'upperB', name: 'Upper B + หน้าท้อง B', short: 'Upper B', duration: '45–50 นาที', type: 'main',
+        list: ['bent_over_row', 'decline_push_up', 'lateral_raise', 'rear_delt_fly', 'overhead_tricep_ext', 'hammer_curl', 'reverse_crunch', 'russian_twist', 'side_plank'] },
+      lowerB: { id: 'lowerB', name: 'Lower B (ขาหลัง)', short: 'Lower B', duration: '30–35 นาที', type: 'main',
+        list: ['rdl', 'bulgarian_split_squat', 'sumo_squat', 'single_leg_calf_raise'] },
+      absC: { id: 'absC', name: 'หน้าท้อง C (เสริม 10 นาที)', short: 'Abs C', duration: '10 นาที', type: 'optional',
+        list: ['dead_bug', 'weighted_crunch', 'hollow_body_hold'] },
+      rest: { id: 'rest', name: 'พัก (เดินเบาๆ / ยืดเหยียด)', short: 'วันพัก', duration: '—', type: 'rest', list: [] },
+      restFull: { id: 'restFull', name: 'พักเต็มที่', short: 'พักเต็มที่', duration: '—', type: 'rest', list: [] }
+    };
+
+    const todayISO = () => {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    };
+    const daysAgoISO = (n) => {
+      const d = new Date(); d.setDate(d.getDate() - n);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    };
+
+    const defaultState = () => {
+      const t = todayISO();
+      return {
+        tab: 'home',
+        week: 1,
+        program: 'upperA',
+        nutDate: t,
+        profile: { height: 175, startWeight: 56.15, targetWeight: 57.55, dumbbell: 5, kcalTarget: 2550, proteinTarget: 105, waterTarget: 2500, sleepTarget: 8 },
+        schedules: { 1: [...DEFAULT_SCHEDULE], 2: [...DEFAULT_SCHEDULE], 3: [...DEFAULT_SCHEDULE], 4: [...DEFAULT_SCHEDULE] },
+        doneDays: { 1: {}, 2: {}, 3: {}, 4: {} },
+        warmups: {},
+        logs: {},
+        history: [
+          { id: 101, date: daysAgoISO(3), week: 1, programName: 'Upper A + หน้าท้อง A', setsDone: 22, totalVolume: 960, durationMin: 46 }
+        ],
+        nutrition: {
+          [t]: {
+            meals: [
+              { id: 1, name: 'ไข่ต้ม 2 ฟอง', kcal: 155, protein: 12.6 },
+              { id: 2, name: 'ข้าวไก่ย่าง', kcal: 540, protein: 35 },
+              { id: 3, name: 'นมโปรตีนสูง 1 ขวด', kcal: 210, protein: 28 }
+            ],
+            waterMl: 1250,
+            sleepHours: 7.5
+          }
+        },
+        weights: [
+          { date: daysAgoISO(7), weight: 56.15 },
+          { date: t, weight: 56.35 }
+        ]
+      };
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    let swapMode = false, swapFrom = null, workoutStart = null;
+    let restTimer = null, restLeft = 0, restTotal = 60, restPaused = false;
+    let holdTimers = {}, holdState = {};
+    let cloudUser = null, localUser = null, cloudStatus = 'offline', cloudLastSync = null, cloudSyncTimer = null;
+    const AUTH_PREFS_KEY = 'lean_bulk_auth_prefs_v1';
+    const LOGIN_HISTORY_KEY = 'lean_bulk_login_history_v1';
+    const LOCAL_USERS_KEY = 'lean_bulk_local_users_v1';
+    const LOCAL_SESSION_KEY = 'lean_bulk_local_session_v1';
+    const SESSION_ACTIVE_FLAG = 'lean_bulk_session_active';
+
+    function getAuthPrefs() {
+      try {
+        const raw = localStorage.getItem(AUTH_PREFS_KEY);
+        return Object.assign({ rememberMe: true, lastEmail: '', guestMode: false }, raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        return { rememberMe: true, lastEmail: '', guestMode: false };
+      }
+    }
+    function saveAuthPrefs(patch) {
+      const next = Object.assign(getAuthPrefs(), patch);
+      try { localStorage.setItem(AUTH_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+      return next;
+    }
+    function getCurrentUser() { return cloudUser || localUser || null; }
+    function getUserDisplayName(u = getCurrentUser()) {
+      if (!u) return '';
+      return u.user_metadata?.display_name || u.name || (u.email ? u.email.split('@')[0] : 'ผู้ใช้');
+    }
+    function getDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      const os = /Windows/i.test(ua) ? 'Windows' : /iPhone|iPad|iOS/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Mac/i.test(ua) ? 'macOS' : 'Linux';
+      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'Browser';
+      return `${os} · ${br}`;
+    }
+    function getLoginHistory() {
+      try {
+        const raw = localStorage.getItem(LOGIN_HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(state.loginHistory) && state.loginHistory.length && !list.length) return state.loginHistory;
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function recordLoginEvent(action, userObj, provider = 'supabase', rememberMe = true) {
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        action,
+        email: userObj?.email || '-',
+        name: getUserDisplayName(userObj),
+        provider,
+        rememberMe: !!rememberMe,
+        device: getDeviceLabel(),
+        timestamp: new Date().toISOString()
+      };
+      const list = [entry, ...getLoginHistory()].slice(0, 30);
+      try { localStorage.setItem(LOGIN_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+      state.loginHistory = list;
+      save(action === 'logout');
+    }
+    function clearLoginHistory() {
+      try { localStorage.removeItem(LOGIN_HISTORY_KEY); } catch (e) {}
+      state.loginHistory = [];
+      save();
+      render();
+      if (document.getElementById('modal-overlay')?.classList.contains('show')) openAuthModal();
+      toast('ล้างประวัติการเข้าสู่ระบบแล้ว', '🗑️');
+    }
+    function formatThaiDateTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('th-TH', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return iso || ''; }
+    }
+    function renderLoginHistoryItems(limit = 10) {
+      const list = getLoginHistory().slice(0, limit);
+      if (!list.length) return '<div class="text-xs muted">ยังไม่มีประวัติการเข้าสู่ระบบ</div>';
+      const actionMap = {
+        login: { label: 'เข้าสู่ระบบ', cls: 'badge-green' },
+        register: { label: 'สมัครสมาชิก', cls: 'badge-blue' },
+        logout: { label: 'ออกจากระบบ', cls: 'badge-red' }
+      };
+      return `<div class="history-list">${list.map((h) => {
+        const meta = actionMap[h.action] || { label: h.action, cls: 'badge-blue' };
+        return `
+          <div class="history-item">
+            <div class="col gap-1" style="min-width:0;">
+              <div class="row gap-1" style="flex-wrap:wrap;">
+                <span class="badge ${meta.cls}">${meta.label}</span>
+                <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${h.email}</b>
+              </div>
+              <div class="muted" style="font-size:10px;">${h.device || ''} · ${h.provider === 'local' ? 'Local' : 'Cloud'}${h.rememberMe && h.action !== 'logout' ? ' · จำการเข้าสู่ระบบ' : ''}</div>
+            </div>
+            <div class="muted tabular" style="font-size:10px;text-align:right;flex-shrink:0;">${formatThaiDateTime(h.timestamp)}</div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+    async function sha256Hex(str) {
+      if (window.crypto?.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function getLocalUsers() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveLocalUsers(users) {
+      try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users)); } catch (e) {}
+    }
+
+    const save = (skipCloud = false) => {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!skipCloud && cloudUser && sb) scheduleCloudSync();
+    };
+
+    function updateCloudPill() {
+      const pill = document.getElementById('cloud-pill');
+      if (!pill) return;
+      const user = getCurrentUser();
+      if (!user) {
+        pill.textContent = '🔐 เข้าสู่ระบบ';
+        pill.style.borderColor = 'var(--border)';
+        pill.style.color = 'var(--muted)';
+        return;
+      }
+      const shortName = getUserDisplayName(user).slice(0, 10);
+      if (localUser && !cloudUser) {
+        pill.textContent = `👤 ${shortName}`;
+        pill.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+        pill.style.color = 'var(--green)';
+      } else if (cloudStatus === 'syncing') {
+        pill.textContent = `⏳ ${shortName}`;
+        pill.style.borderColor = 'var(--yellow)';
+        pill.style.color = 'var(--yellow)';
+      } else if (cloudStatus === 'error') {
+        pill.textContent = `⚠️ ${shortName}`;
+        pill.style.borderColor = 'var(--red)';
+        pill.style.color = '#f87171';
+      } else {
+        pill.textContent = `👤 ${shortName}`;
+        pill.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+        pill.style.color = 'var(--green)';
+      }
+    }
+
+    function isTableMissingError(err) {
+      const msg = (err?.message || '').toLowerCase();
+      return err?.code === 'PGRST205' || err?.code === '42P01' || msg.includes('schema cache') || msg.includes('does not exist');
+    }
+
+    function scheduleCloudSync() {
+      if (cloudStatus === 'table_missing') return;
+      cloudStatus = 'syncing';
+      updateCloudPill();
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => pushToCloud(true), 800);
+    }
+
+    async function pushToCloud(silent = false) {
+      if (!sb || !cloudUser) return;
+      cloudStatus = 'syncing';
+      updateCloudPill();
+      try {
+        const { error } = await sb.from('lean_bulk_states').upsert({
+          user_id: cloudUser.id,
+          data: state,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+        if (error) throw error;
+        cloudStatus = 'synced';
+        cloudLastSync = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        updateCloudPill();
+        if (!silent) { toast('ซิงค์ขึ้น Supabase แล้ว', '☁️'); render(); }
+      } catch (err) {
+        console.error('Supabase push error:', err);
+        if (isTableMissingError(err)) {
+          cloudStatus = 'table_missing';
+          updateCloudPill();
+          if (!silent) toast('ยังไม่ได้สร้างตาราง lean_bulk_states บน Supabase (บันทึกในเครื่องแล้ว)', 'ℹ️');
+        } else {
+          cloudStatus = 'error';
+          updateCloudPill();
+          if (!silent) toast(`ซิงค์ไม่สำเร็จ: ${err.message || 'ตรวจสอบตาราง/RLS'}`, '⚠️');
+        }
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!sb || !cloudUser) return;
+      cloudStatus = 'syncing';
+      updateCloudPill();
+      try {
+        const { data, error } = await sb
+          .from('lean_bulk_states')
+          .select('data, updated_at')
+          .eq('user_id', cloudUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (data && data.data) {
+          const cloudUpdated = data.data.updatedAt || new Date(data.updated_at).getTime() || 0;
+          const localUpdated = state.updatedAt || 0;
+          if (!silent || cloudUpdated >= localUpdated) {
+            state = Object.assign(defaultState(), data.data);
+            save(true);
+            render();
+            if (!silent) toast('ดึงข้อมูลจาก Supabase สำเร็จ', '☁️');
+          } else {
+            await pushToCloud(true);
+          }
+        } else {
+          await pushToCloud(true);
+        }
+        if (cloudStatus !== 'table_missing') {
+          cloudStatus = 'synced';
+          cloudLastSync = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          updateCloudPill();
+        }
+      } catch (err) {
+        console.error('Supabase pull error:', err);
+        if (isTableMissingError(err)) {
+          cloudStatus = 'table_missing';
+          updateCloudPill();
+          if (!silent) toast('ยังไม่ได้สร้างตาราง lean_bulk_states บน Supabase', 'ℹ️');
+        } else {
+          cloudStatus = 'error';
+          updateCloudPill();
+          if (!silent) toast(`ดึงข้อมูลไม่สำเร็จ: ${err.message || 'ตรวจสอบตาราง/RLS'}`, '⚠️');
+        }
+      }
+    }
+
+    async function initSupabaseAuth() {
+      const prefs = getAuthPrefs();
+      const hadActiveTabSession = !!sessionStorage.getItem(SESSION_ACTIVE_FLAG);
+      sessionStorage.setItem(SESSION_ACTIVE_FLAG, '1');
+
+      if (!prefs.rememberMe && !hadActiveTabSession) {
+        try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (e) {}
+        if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+      }
+
+      if (sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          cloudUser = data?.session?.user || null;
+          updateCloudPill();
+          if (cloudUser) await pullFromCloud(true);
+          sb.auth.onAuthStateChange(async (_event, session) => {
+            const prevId = cloudUser?.id;
+            cloudUser = session?.user || null;
+            updateCloudPill();
+            if (cloudUser && cloudUser.id !== prevId) {
+              await pullFromCloud(true);
+              render();
+            }
+          });
+        } catch (err) {
+          console.error('Supabase auth init error:', err);
+        }
+      }
+
+      if (!cloudUser) {
+        try {
+          const rawLocal = localStorage.getItem(LOCAL_SESSION_KEY);
+          if (rawLocal) localUser = JSON.parse(rawLocal);
+        } catch (e) {}
+      }
+
+      updateCloudPill();
+      render();
+      if (!getCurrentUser() && !prefs.guestMode) {
+        openAuthModal('login');
+      }
+    }
+
+    function togglePassVis(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const isPass = el.type === 'password';
+      el.type = isPass ? 'text' : 'password';
+      if (btn) btn.textContent = isPass ? '🙈' : '👁️';
+    }
+
+    function switchAuthTab(tab) {
+      openAuthModal(tab);
+    }
+
+    function closeAuthScreen() {
+      const el = document.getElementById('auth-screen');
+      if (el) el.classList.remove('show');
+    }
+
+    function enterGuestMode() {
+      saveAuthPrefs({ guestMode: true });
+      closeAuthScreen();
+      closeModal();
+      updateCloudPill();
+      toast('เข้าใช้งานแบบผู้เยี่ยมชม (บันทึกในเครื่อง)', '👋');
+    }
+
+    function openAuthModal(tab = 'login') {
+      const user = getCurrentUser();
+      const prefs = getAuthPrefs();
+      if (user) {
+        closeAuthScreen();
+        const isCloud = !!cloudUser;
+        document.getElementById('modal-card').innerHTML = `
+          <div class="col gap-3">
+            <div class="between">
+              <div class="text-base bold">👤 บัญชีของฉัน</div>
+              <button class="btn-ghost btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div class="card-alt text-xs col gap-1">
+              <div class="between">
+                <span><span class="muted">ชื่อ:</span> <b>${getUserDisplayName(user)}</b></span>
+                <span class="badge badge-green">เข้าสู่ระบบแล้ว</span>
+              </div>
+              <div><span class="muted">อีเมล:</span> <b>${user.email}</b></div>
+              <div><span class="muted">การจำรหัสเข้าสู่ระบบ:</span> <b class="${prefs.rememberMe ? 'text-green' : 'muted'}">${prefs.rememberMe ? 'เปิดอยู่ (เข้าสู่ระบบอัตโนมัติ)' : 'ปิดอยู่ (เฉพาะรอบนี้)'}</b></div>
+            </div>
+            <div class="col gap-2">
+              <div class="between">
+                <div class="text-xs bold">📜 ประวัติการเข้าสู่ระบบล่าสุด</div>
+                <button class="btn-ghost btn-sm" style="padding:3px 8px;font-size:10px;" onclick="clearLoginHistory()">ล้างประวัติ</button>
+              </div>
+              ${renderLoginHistoryItems(5)}
+            </div>
+            <button class="btn btn-danger w-full" onclick="signOutCloud()">ออกจากระบบ</button>
+          </div>`;
+        document.getElementById('modal-overlay').classList.add('show');
+      } else {
+        closeModal();
+        const isReg = tab === 'register';
+        window._authMode = isReg ? 'signup' : 'signin';
+        const authEl = document.getElementById('auth-screen');
+        authEl.innerHTML = `
+          <div class="auth-wrap">
+            <div class="auth-hero">
+              <div class="auth-logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>
+                </svg>
+              </div>
+              <div class="text-xl extrabold">LEAN BULK <span class="text-yellow">4W</span></div>
+              <div class="text-xs muted">ระบบติดตามการฝึก โภชนาการ และบันทึกการเข้าสู่ระบบ</div>
+            </div>
+            <form class="auth-card col gap-3" onsubmit="handleAuthSubmit(event)">
+              <div class="auth-tabs">
+                <button type="button" class="auth-tab ${!isReg ? 'active' : ''}" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+                <button type="button" class="auth-tab ${isReg ? 'active' : ''}" onclick="switchAuthTab('register')">สมัครสมาชิก</button>
+              </div>
+              <div>
+                <div class="text-base bold">${isReg ? 'สร้างบัญชีผู้ใช้ใหม่' : 'ยินดีต้อนรับกลับมา'}</div>
+                <div class="text-xs muted mt-1">${isReg ? 'กรอกข้อมูลด้านล่างเพื่อสมัครสมาชิกและเริ่มบันทึกข้อมูล' : 'เข้าสู่ระบบเพื่อซิงค์ข้อมูลของคุณและบันทึกประวัติการเข้าใช้งาน'}</div>
+              </div>
+              ${isReg ? `
+                <div class="col gap-1">
+                  <label class="text-xs muted">ชื่อที่แสดง</label>
+                  <input id="auth-name" class="input" type="text" required minlength="2" placeholder="เช่น ปอนด์, Alex" />
+                </div>` : ''}
+              <div class="col gap-1">
+                <label class="text-xs muted">อีเมล</label>
+                <input id="auth-email" class="input" type="email" required value="${!isReg && prefs.lastEmail ? prefs.lastEmail : ''}" placeholder="you@example.com" />
+              </div>
+              <div class="col gap-1">
+                <label class="text-xs muted">รหัสผ่าน</label>
+                <div class="input-wrap">
+                  <input id="auth-pass" class="input" type="password" minlength="6" required placeholder="อย่างน้อย 6 ตัวอักษร" />
+                  <button type="button" class="eye-btn" onclick="togglePassVis('auth-pass', this)">👁️</button>
+                </div>
+              </div>
+              ${isReg ? `
+                <div class="col gap-1">
+                  <label class="text-xs muted">ยืนยันรหัสผ่าน</label>
+                  <div class="input-wrap">
+                    <input id="auth-pass2" class="input" type="password" minlength="6" required placeholder="พิมพ์รหัสผ่านอีกครั้ง" />
+                    <button type="button" class="eye-btn" onclick="togglePassVis('auth-pass2', this)">👁️</button>
+                  </div>
+                </div>` : ''}
+              <label class="checkbox-row">
+                <input id="auth-remember" type="checkbox" ${prefs.rememberMe !== false ? 'checked' : ''} />
+                <span>จดจำการเข้าสู่ระบบ (เข้าสู่ระบบอัตโนมัติในครั้งถัดไป)</span>
+              </label>
+              <div id="auth-err" class="text-xs" style="color:#f87171;display:none;"></div>
+              <button id="auth-submit-btn" type="submit" class="btn btn-primary w-full">${isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</button>
+              <div class="text-xs muted" style="text-align:center;">
+                ${isReg
+                  ? `มีบัญชีอยู่แล้ว? <button type="button" class="auth-link" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>`
+                  : `ยังไม่มีบัญชี? <button type="button" class="auth-link" onclick="switchAuthTab('register')">สมัครสมาชิกเลย</button>`}
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm w-full" onclick="enterGuestMode()">ใช้งานต่อโดยไม่เข้าสู่ระบบ (Guest)</button>
+            </form>
+          </div>`;
+        authEl.classList.add('show');
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-pass').value;
+      const rememberMe = !!document.getElementById('auth-remember')?.checked;
+      const errEl = document.getElementById('auth-err');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      errEl.style.display = 'none';
+      const mode = window._authMode || 'signin';
+
+      let name = '';
+      if (mode === 'signup') {
+        name = document.getElementById('auth-name')?.value.trim() || '';
+        const pass2 = document.getElementById('auth-pass2')?.value || '';
+        if (name.length < 2) {
+          errEl.textContent = 'กรุณากรอกชื่อที่แสดงอย่างน้อย 2 ตัวอักษร';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (password !== pass2) {
+          errEl.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+          errEl.style.display = 'block';
+          return;
+        }
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = mode === 'signup' ? 'กำลังสมัครสมาชิก...' : 'กำลังเข้าสู่ระบบ...';
+      }
+
+      try {
+        saveAuthPrefs({ rememberMe, lastEmail: email, guestMode: false });
+        sessionStorage.setItem(SESSION_ACTIVE_FLAG, '1');
+
+        if (sb) {
+          const res = mode === 'signup'
+            ? await sb.auth.signUp({ email, password, options: { data: { display_name: name } } })
+            : await sb.auth.signInWithPassword({ email, password });
+          if (res.error) throw res.error;
+          if (mode === 'signup' && !res.data?.session) {
+            recordLoginEvent('register', { email, user_metadata: { display_name: name } }, 'supabase', rememberMe);
+            switchAuthTab('login');
+            toast('สมัครสำเร็จ! กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ', '📧');
+            return;
+          }
+          cloudUser = res.data?.user || res.data?.session?.user || null;
+          localUser = null;
+          recordLoginEvent(mode === 'signup' ? 'register' : 'login', cloudUser, 'supabase', rememberMe);
+          closeAuthScreen();
+          closeModal();
+          updateCloudPill();
+          if (cloudUser) await pullFromCloud(true);
+          render();
+          toast(mode === 'signup' ? 'สมัครสมาชิกและเข้าสู่ระบบสำเร็จ!' : 'เข้าสู่ระบบสำเร็จ!', '✅');
+        } else {
+          // Offline / Local account fallback
+          const users = getLocalUsers();
+          const passHash = await sha256Hex(password);
+          if (mode === 'signup') {
+            if (users[email]) throw new Error('อีเมลนี้ถูกสมัครไว้แล้ว');
+            users[email] = { email, name, passHash, createdAt: new Date().toISOString() };
+            saveLocalUsers(users);
+            localUser = { email, name, provider: 'local' };
+          } else {
+            const found = users[email];
+            if (!found || found.passHash !== passHash) throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+            localUser = { email: found.email, name: found.name, provider: 'local' };
+          }
+          try { localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser)); } catch (err) {}
+          recordLoginEvent(mode === 'signup' ? 'register' : 'login', localUser, 'local', rememberMe);
+          closeAuthScreen();
+          closeModal();
+          updateCloudPill();
+          render();
+          toast(mode === 'signup' ? 'สมัครสมาชิกในเครื่องสำเร็จ!' : 'เข้าสู่ระบบสำเร็จ!', '✅');
+        }
+      } catch (err) {
+        const msg = err?.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ';
+        errEl.textContent = msg === 'Invalid login credentials' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+          : msg.includes('already registered') ? 'อีเมลนี้ถูกสมัครไว้แล้ว'
+          : msg;
+        errEl.style.display = 'block';
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = mode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+        }
+      }
+    }
+
+    async function signOutCloud() {
+      const user = getCurrentUser();
+      const provider = cloudUser ? 'supabase' : 'local';
+      if (user) recordLoginEvent('logout', user, provider, false);
+      if (sb && cloudUser) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch (e) {}
+      cloudUser = null;
+      localUser = null;
+      cloudStatus = 'offline';
+      saveAuthPrefs({ guestMode: false });
+      closeModal();
+      updateCloudPill();
+      render();
+      openAuthModal('login');
+      toast('ออกจากระบบแล้ว', '👋');
+    }
+    const latestWeight = () => {
+      const s = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+      return s.length ? Number(s[s.length - 1].weight) : state.profile.startWeight;
+    };
+    const todayIdx = () => { const d = new Date().getDay(); return d === 0 ? 6 : d - 1; };
+    const getNut = (d) => (state.nutrition[d] ||= { meals: [], waterMl: 0, sleepHours: 0 });
+    const getDefaultW = (ex) => ex.dw === 'BW' ? 'BW' : ex.dw === 'light' ? String(Math.max(1, Math.round(state.profile.dumbbell * 0.5 * 2) / 2)) : String(state.profile.dumbbell);
+    const getLogs = (wk, pid, key) => {
+      const ex = EXERCISES[key];
+      state.logs[wk] ||= {};
+      state.logs[wk][pid] ||= {};
+      state.logs[wk][pid][key] ||= Array.from({ length: ex.sets }, () => ({ weight: getDefaultW(ex), reps: '', done: false }));
+      return state.logs[wk][pid][key];
+    };
+
+    function beep(freq = 880, dur = 0.14, count = 1) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        for (let i = 0; i < count; i++) {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.2);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.2); o.stop(ctx.currentTime + i * 0.2 + dur);
+        }
+      } catch (e) {}
+    }
+
+    function toast(msg, icon = '✓') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      el.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    const FOOT_RADIUS = 0.045;
+    const SHIN_LEN = 0.42;
+    const THIGH_LEN = 0.44;
+    const HIP_HALF_W = 0.095;
+    const STANDING_HIP_Y = FOOT_RADIUS + SHIN_LEN + THIGH_LEN - 0.02;
+    const TORSO_LOWER_LEN = 0.24;
+    const TORSO_UPPER_LEN = 0.26;
+    const SHOULDER_HALF_W = 0.19;
+    const NECK_LEN = 0.09;
+    const HEAD_RADIUS = 0.105;
+    const UPPER_ARM_LEN = 0.30;
+    const FOREARM_LEN = 0.27;
+    const BENCH_TOP_Y = 0.46;
+    const UP = new THREE.Vector3(0, 1, 0);
+
+    const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+    function solveIK2Bone(root, target, len1, len2, poleDir) {
+      const diff = new THREE.Vector3().subVectors(target, root);
+      const minD = Math.abs(len1 - len2) + 0.001;
+      const maxD = (len1 + len2) * 0.998;
+      const dist = Math.max(minD, Math.min(maxD, diff.length()));
+      const dir = diff.lengthSq() > 1e-8 ? diff.normalize() : v3(0, -1, 0);
+      const cosA = Math.max(-1, Math.min(1, (len1 * len1 + dist * dist - len2 * len2) / (2 * len1 * dist)));
+      const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+      let bend = poleDir.clone().sub(dir.clone().multiplyScalar(poleDir.dot(dir)));
+      if (bend.lengthSq() < 1e-6) {
+        bend = Math.abs(dir.y) < 0.9 ? v3(0, 1, 0) : v3(0, 0, 1);
+        bend.sub(dir.clone().multiplyScalar(bend.dot(dir)));
+      }
+      bend.normalize();
+      return root.clone().addScaledVector(dir, len1 * cosA).addScaledVector(bend, len1 * sinA);
+    }
+
+    function placeBone(mesh, pA, pB, fixLen = false) {
+      const dir = new THREE.Vector3().subVectors(pB, pA);
+      const len = dir.length();
+      mesh.position.copy(pA).addScaledVector(dir, 0.5);
+      if (len > 1e-5) {
+        mesh.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / len));
+        mesh.scale.set(1, fixLen ? 1 : len, 1);
+      }
+    }
+
+    function orientDumbbell(db, center, axis) {
+      db.visible = true;
+      db.position.copy(center);
+      const n = axis.clone().normalize();
+      db.quaternion.setFromUnitVectors(UP, n);
+    }
+
+    const E3D = {
+      ok: typeof THREE !== 'undefined',
+      inited: false,
+      renderer: null, scene: null, camera: null,
+      bones: {}, joints: {}, mats: {}, props: {},
+      raf: null, lastTs: 0, cycle: 0,
+      playing: true, speed: 1, key: null,
+      cam: { theta: 0.72, phi: 1.18, radius: 3.6, targetY: 0.72 },
+      drag: false, lx: 0, ly: 0, pinchDist: 0
+    };
+
+    function makeDumbbell(scale = 1) {
+      const g = new THREE.Group();
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.32 });
+      const yel = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.35, metalness: 0.3, roughness: 0.38 });
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.017 * scale, 0.017 * scale, 0.28 * scale, 12), dark);
+      bar.castShadow = true; g.add(bar);
+      [-0.105, 0.105].forEach((y) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.062 * scale, 0.062 * scale, 0.044 * scale, 18), dark);
+        p.position.y = y * scale; p.castShadow = true; g.add(p);
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.065 * scale, 0.065 * scale, 0.011 * scale, 18), yel);
+        r.position.y = (y + (y < 0 ? -0.012 : 0.012)) * scale; g.add(r);
+      });
+      return g;
+    }
+
+    function init3D() {
+      if (E3D.inited || !E3D.ok) return;
+      const vp = document.getElementById('viewport-3d');
+      const w = vp.clientWidth || 420, h = vp.clientHeight || 295;
+
+      E3D.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      E3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      E3D.renderer.setSize(w, h);
+      E3D.renderer.shadowMap.enabled = true;
+      E3D.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      vp.insertBefore(E3D.renderer.domElement, vp.firstChild);
+
+      E3D.scene = new THREE.Scene();
+      E3D.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 30);
+
+      E3D.scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(2.4, 4.6, 3.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 14;
+      keyLight.shadow.camera.left = -2.4; keyLight.shadow.camera.right = 2.4;
+      keyLight.shadow.camera.top = 2.4; keyLight.shadow.camera.bottom = -2.4;
+      E3D.scene.add(keyLight);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      rim.position.set(-2.5, 2.5, -2.5);
+      E3D.scene.add(rim);
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 14),
+        new THREE.MeshStandardMaterial({ color: 0x090e1a, roughness: 0.95, metalness: 0.05 })
+      );
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; E3D.scene.add(floor);
+      const grid = new THREE.GridHelper(6, 12, 0x1e3a8a, 0x172033);
+      grid.position.y = 0.002; E3D.scene.add(grid);
+      const mat = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.006, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0x132038, roughness: 0.9, metalness: 0.04 })
+      );
+      mat.position.y = 0.003; mat.receiveShadow = true; E3D.scene.add(mat);
+
+      const mkMat = () => new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.35, roughness: 0.5 });
+      const boneNames = ['pelvisBar', 'torsoLower', 'torsoUpper', 'shoulderBar', 'neck', 'upperArmL', 'upperArmR', 'foreArmL', 'foreArmR', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR'];
+      boneNames.forEach((n) => { E3D.mats[n] = mkMat(); });
+
+      const mkBone = (name, rTop, rBot) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 1, 14), E3D.mats[name]);
+        m.castShadow = true;
+        E3D.scene.add(m);
+        E3D.bones[name] = m;
+      };
+      mkBone('pelvisBar', 0.078, 0.078);
+      mkBone('torsoLower', 0.118, 0.112);
+      mkBone('torsoUpper', 0.145, 0.122);
+      mkBone('shoulderBar', 0.068, 0.068);
+      mkBone('neck', 0.044, 0.052);
+      mkBone('upperArmL', 0.052, 0.044);
+      mkBone('upperArmR', 0.052, 0.044);
+      mkBone('foreArmL', 0.042, 0.032);
+      mkBone('foreArmR', 0.042, 0.032);
+      mkBone('thighL', 0.076, 0.058);
+      mkBone('thighR', 0.076, 0.058);
+      mkBone('shinL', 0.054, 0.039);
+      mkBone('shinR', 0.054, 0.039);
+      mkBone('footL', 0.042, 0.036);
+      mkBone('footR', 0.042, 0.036);
+
+      const jMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.4 });
+      const mkJoint = (name, r, mat = jMat) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), mat);
+        s.castShadow = true;
+        E3D.scene.add(s);
+        E3D.joints[name] = s;
+      };
+      ['hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'midSpine', 'chest', 'shL', 'shR', 'elL', 'elR', 'haL', 'haR'].forEach((n) => {
+        mkJoint(n, n.startsWith('sh') ? 0.062 : n.startsWith('ha') ? 0.036 : 0.05);
+      });
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.15, roughness: 0.5 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(HEAD_RADIUS, 18, 16), headMat);
+      head.castShadow = true;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.04), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 }));
+      visor.position.set(0, 0.015, HEAD_RADIUS - 0.015);
+      head.add(visor);
+      E3D.scene.add(head);
+      E3D.joints.head = head;
+
+      const dbL = makeDumbbell(1.0);
+      const dbR = makeDumbbell(1.0);
+      const dbC = makeDumbbell(1.18);
+      const plate = new THREE.Group();
+      const pDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.036, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 }));
+      const pRim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.013, 10, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.35 }));
+      pRim.rotation.x = Math.PI / 2; pDisc.add(pRim);
+      pDisc.castShadow = true; plate.add(pDisc);
+
+      const bench = new THREE.Mesh(
+        new THREE.BoxGeometry(0.54, BENCH_TOP_Y, 0.90),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.18 })
+      );
+      bench.castShadow = true; bench.receiveShadow = true;
+      const bTop = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.036, 0.92),
+        new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5, metalness: 0.12 })
+      );
+      bTop.position.y = BENCH_TOP_Y / 2 - 0.018;
+      bench.add(bTop);
+
+      E3D.scene.add(dbL, dbR, dbC, plate, bench);
+      E3D.props = { dbL, dbR, dbC, plate, bench };
+
+      const dom = E3D.renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => { E3D.drag = true; E3D.lx = e.clientX; E3D.ly = e.clientY; dom.setPointerCapture?.(e.pointerId); });
+      dom.addEventListener('pointermove', (e) => {
+        if (!E3D.drag) return;
+        const dx = e.clientX - E3D.lx, dy = e.clientY - E3D.ly;
+        E3D.lx = e.clientX; E3D.ly = e.clientY;
+        E3D.cam.theta -= dx * 0.01;
+        E3D.cam.phi = Math.max(0.22, Math.min(1.52, E3D.cam.phi - dy * 0.008));
+      });
+      dom.addEventListener('pointerup', () => { E3D.drag = false; });
+      dom.addEventListener('pointercancel', () => { E3D.drag = false; });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        E3D.cam.radius = Math.max(1.8, Math.min(6.4, E3D.cam.radius + e.deltaY * 0.002));
+      }, { passive: false });
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) E3D.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }, { passive: true });
+      dom.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          E3D.cam.radius = Math.max(1.8, Math.min(6.4, E3D.cam.radius - (d - E3D.pinchDist) * 0.006));
+          E3D.pinchDist = d;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', resize3D);
+      E3D.inited = true;
+    }
+
+    function resize3D() {
+      if (!E3D.inited) return;
+      const vp = document.getElementById('viewport-3d');
+      const w = vp.clientWidth, h = vp.clientHeight;
+      if (w < 10 || h < 10) return;
+      E3D.camera.aspect = w / h;
+      E3D.camera.updateProjectionMatrix();
+      E3D.renderer.setSize(w, h);
+    }
+
+    function highlightMuscles(key) {
+      const ex = EXERCISES[key];
+      Object.keys(E3D.mats).forEach((n) => {
+        const m = E3D.mats[n];
+        if (ex.pBones.includes(n)) {
+          m.color.setHex(0xfacc15); m.emissive.setHex(0xca8a04); m.emissiveIntensity = 0.55;
+        } else if (ex.sBones.includes(n)) {
+          m.color.setHex(0x3b82f6); m.emissive.setHex(0x1d4ed8); m.emissiveIntensity = 0.4;
+        } else {
+          m.color.setHex(0x475569); m.emissive.setHex(0x000000); m.emissiveIntensity = 0;
+        }
+      });
+    }
+
+    function hideProps() {
+      Object.values(E3D.props).forEach((o) => { o.visible = false; });
+    }
+
+    function solvePose(key, t) {
+      hideProps();
+      const s = 0.5 - 0.5 * Math.cos(t * Math.PI * 2);
+      const s2 = Math.sin(t * Math.PI * 2);
+      let phase = t < 0.45 ? 'จังหวะลง / เคลื่อนที่' : t < 0.58 ? 'ค้างเกร็ง' : 'จังหวะขึ้น / กลับ';
+      let J = {};
+      const stand = (hipX = 0, hipY = STANDING_HIP_Y, hipZ = 0, leanRad = 0) => {
+        const pelvis = v3(hipX, hipY, hipZ);
+        const dirT = v3(0, Math.cos(leanRad), Math.sin(leanRad));
+        const midSpine = pelvis.clone().addScaledVector(dirT, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(dirT, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(dirT, NECK_LEN);
+        const head = neck.clone().addScaledVector(dirT, HEAD_RADIUS);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0));
+        const shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0));
+        const hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        return { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, dirT };
+      };
+
+      const { dbL, dbR, dbC, plate, bench } = E3D.props;
+      let headLook = v3(0, 0, 1);
+      let autoFloor = false;
+
+      if (key === 'push_up' || key === 'decline_push_up') {
+        const isDec = key === 'decline_push_up';
+        if (isDec) { bench.visible = true; bench.position.set(0, BENCH_TOP_Y / 2, -0.95); }
+        const footY = isDec ? BENCH_TOP_Y + 0.03 : 0.03;
+        const footZ = isDec ? -0.95 : -1.05;
+        const ankleL = v3(0.10, footY, footZ), ankleR = v3(-0.10, footY, footZ);
+        const footMid = v3(0, footY, footZ);
+        const shY = isDec ? 0.54 - s * 0.39 : 0.52 - s * 0.38;
+        const bodyDir = v3(0, shY - footY, 0.35 - footZ).normalize();
+        const hipMid = footMid.clone().addScaledVector(bodyDir, SHIN_LEN + THIGH_LEN);
+        const midSpine = hipMid.clone().addScaledVector(bodyDir, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(bodyDir, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(bodyDir, NECK_LEN);
+        const head = neck.clone().addScaledVector(bodyDir, HEAD_RADIUS);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0));
+        const shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = hipMid.clone().add(v3(HIP_HALF_W, 0, 0));
+        const hipR = hipMid.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const haL = v3(0.28, 0.025, 0.35), haR = v3(-0.28, 0.025, 0.35);
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(1, 0.3, -0.8));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-1, 0.3, -0.8));
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, -1, 0.2));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, -1, 0.2));
+        J = { pelvis: hipMid, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0, -0.08)), toeR: ankleR.clone().add(v3(0, 0, -0.08)) };
+        headLook = v3(0, -1, 0.3);
+        phase = s > 0.8 ? 'ค้างด้านล่าง' : t < 0.5 ? 'ลดอกลงช้าๆ' : 'ดันขึ้นเต็มแขน';
+      } else if (key === 'floor_press') {
+        autoFloor = true;
+        const pelvis = v3(0, 0.09, -0.08);
+        const midSpine = v3(0, 0.09, 0.16);
+        const chest = v3(0, 0.09, 0.42);
+        const neck = v3(0, 0.09, 0.51);
+        const head = v3(0, 0.11, 0.61);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0));
+        const shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0));
+        const hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const ankleL = v3(0.14, FOOT_RADIUS, -0.58), ankleR = v3(-0.14, FOOT_RADIUS, -0.58);
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const haL = v3(0.35 - s * 0.21, 0.34 + s * 0.28, chest.z - 0.14 * (1 - s));
+        const haR = v3(-0.35 + s * 0.21, 0.34 + s * 0.28, chest.z - 0.14 * (1 - s));
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.6, -0.7, -0.4));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.6, -0.7, -0.4));
+        orientDumbbell(dbL, haL, v3(1, 0, 0));
+        orientDumbbell(dbR, haR, v3(1, 0, 0));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, -0.11)), toeR: ankleR.clone().add(v3(0, -0.015, -0.11)) };
+        headLook = v3(0, 1, 0);
+        phase = s > 0.8 ? 'ค้างบีบอก' : t < 0.5 ? 'ดันดัมเบลขึ้น' : 'ลดศอกแตะพื้นเบาๆ';
+      } else if (key === 'one_arm_row') {
+        bench.visible = true; bench.position.set(0.28, BENCH_TOP_Y / 2, 0.05);
+        const pelvis = v3(0.05, 0.72, -0.18);
+        const dirT = v3(0, Math.sin(0.35), Math.cos(0.35)).normalize();
+        const midSpine = pelvis.clone().addScaledVector(dirT, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(dirT, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(dirT, NECK_LEN);
+        const head = neck.clone().addScaledVector(dirT, HEAD_RADIUS);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0));
+        const shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0));
+        const hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const haL = v3(0.24, BENCH_TOP_Y + 0.02, 0.34);
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.3, 0.2, 0.8));
+        const knL = v3(0.20, BENCH_TOP_Y + 0.055, -0.14);
+        const ankleL = v3(0.20, BENCH_TOP_Y + 0.04, -0.52);
+        const ankleR = v3(-0.18, FOOT_RADIUS, -0.32);
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(-0.1, 0.2, 1));
+        const haR = v3(-0.26, (shR.y - 0.52) + s * (pelvis.y - 0.02 - (shR.y - 0.52)), shR.z - s * 0.20);
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.3, 0.7, -0.6));
+        orientDumbbell(dbR, haR, v3(0, 0, 1));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0, -0.1)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'บีบสะบักค้าง' : t < 0.5 ? 'ดึงขึ้นข้างเอว (ซ้าย/ขวา)' : 'ลดลงคุมช้า';
+      } else if (key === 'bent_over_row' || key === 'rear_delt_fly') {
+        const b = stand(0, 0.78, -0.18, 0.78);
+        const ankleL = v3(0.15, FOOT_RADIUS, 0.02), ankleR = v3(-0.15, FOOT_RADIUS, 0.02);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0.1, 0.2, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(-0.1, 0.2, 1));
+        let haL, haR, elL, elR;
+        if (key === 'bent_over_row') {
+          haL = v3(0.24, (b.shL.y - 0.50) + s * 0.28, b.shL.z - s * 0.16);
+          haR = v3(-0.24, (b.shR.y - 0.50) + s * 0.28, b.shR.z - s * 0.16);
+          elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.3, 0.6, -0.7));
+          elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.3, 0.6, -0.7));
+          orientDumbbell(dbL, haL, v3(1, 0, 0)); orientDumbbell(dbR, haR, v3(1, 0, 0));
+        } else {
+          haL = v3(0.10 + s * 0.56, b.shL.y - 0.48 + s * 0.42, b.shL.z + 0.04);
+          haR = v3(-0.10 - s * 0.56, b.shR.y - 0.48 + s * 0.42, b.shR.z + 0.04);
+          elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.4, 0.5, -0.6));
+          elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.4, 0.5, -0.6));
+          orientDumbbell(dbL, haL, v3(0, 0, 1)); orientDumbbell(dbR, haR, v3(0, 0, 1));
+        }
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'บีบสะบักค้าง' : t < 0.5 ? 'ดึง/กางออก' : 'ลดลงคุมช้า';
+      } else if (key === 'shoulder_press') {
+        const b = stand(0, STANDING_HIP_Y, 0, 0);
+        const ankleL = v3(0.16, FOOT_RADIUS, 0), ankleR = v3(-0.16, FOOT_RADIUS, 0);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const haL = v3(0.29 - s * 0.15, b.shL.y + 0.06 + s * 0.48, 0.08 - s * 0.04);
+        const haR = v3(-0.29 + s * 0.15, b.shR.y + 0.06 + s * 0.48, 0.08 - s * 0.04);
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.7, -0.1, 0.7));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.7, -0.1, 0.7));
+        orientDumbbell(dbL, haL, v3(1, 0, 0)); orientDumbbell(dbR, haR, v3(1, 0, 0));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'ค้างเหนือหัว' : t < 0.5 ? 'ดันขึ้น' : 'ลดลงข้างไหล่';
+      } else if (key === 'lateral_raise') {
+        const b = stand(0, STANDING_HIP_Y, 0, 0.08);
+        const ankleL = v3(0.14, FOOT_RADIUS, 0), ankleR = v3(-0.14, FOOT_RADIUS, 0);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const haL = v3(0.22 + s * 0.50, b.shL.y - 0.52 + s * 0.50, 0.14);
+        const haR = v3(-0.22 - s * 0.50, b.shR.y - 0.52 + s * 0.50, 0.14);
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.3, -0.2, 0.6));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.3, -0.2, 0.6));
+        orientDumbbell(dbL, haL, v3(0, 0, 1)); orientDumbbell(dbR, haR, v3(0, 0, 1));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'ค้างระดับไหล่' : t < 0.5 ? 'กางแขนขึ้น' : 'ลดลงช้าๆ';
+      } else if (key === 'bicep_curl' || key === 'hammer_curl') {
+        const b = stand(0, STANDING_HIP_Y, 0, 0);
+        const ankleL = v3(0.14, FOOT_RADIUS, 0), ankleR = v3(-0.14, FOOT_RADIUS, 0);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const elL = b.shL.clone().add(v3(0.03, -0.29, 0.05));
+        const elR = b.shR.clone().add(v3(-0.03, -0.29, 0.05));
+        const ang = -Math.PI / 2 + s * (Math.PI * 0.72);
+        const haL = elL.clone().add(v3(0, Math.sin(ang) * FOREARM_LEN, Math.cos(ang) * FOREARM_LEN));
+        const haR = elR.clone().add(v3(0, Math.sin(ang) * FOREARM_LEN, Math.cos(ang) * FOREARM_LEN));
+        if (key === 'bicep_curl') { orientDumbbell(dbL, haL, v3(1, 0, 0)); orientDumbbell(dbR, haR, v3(1, 0, 0)); }
+        else { orientDumbbell(dbL, haL, v3(0, Math.cos(ang), -Math.sin(ang))); orientDumbbell(dbR, haR, v3(0, Math.cos(ang), -Math.sin(ang))); }
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'บีบหน้าแขนค้าง' : t < 0.5 ? 'พับศอกขึ้น' : 'ลดลงช้าๆ';
+      } else if (key === 'overhead_tricep_ext') {
+        const b = stand(0, STANDING_HIP_Y, 0, 0);
+        const ankleL = v3(0.14, FOOT_RADIUS, 0), ankleR = v3(-0.14, FOOT_RADIUS, 0);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const elL = b.shL.clone().add(v3(-0.08, 0.27, 0.03));
+        const elR = b.shR.clone().add(v3(0.08, 0.27, 0.03));
+        const handCenter = v3(0, b.shL.y + 0.14 + s * 0.39, -0.17 * (1 - s) + 0.02 * s);
+        const haL = handCenter.clone().add(v3(0.055, 0, 0));
+        const haR = handCenter.clone().add(v3(-0.055, 0, 0));
+        orientDumbbell(dbC, handCenter, v3(0, 1, 0));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'เหยียดสุดด้านบน' : t < 0.5 ? 'ดันขึ้น' : 'ลดหลังศีรษะ';
+      } else if (key === 'goblet_squat' || key === 'sumo_squat') {
+        const isSumo = key === 'sumo_squat';
+        const stanceX = isSumo ? 0.34 : 0.20;
+        const lean = isSumo ? 0.26 : 0.45 * s;
+        const b = stand(0, 0.86 - s * 0.38, -s * 0.16, lean);
+        const ankleL = v3(stanceX, FOOT_RADIUS, 0), ankleR = v3(-stanceX, FOOT_RADIUS, 0);
+        const pole = isSumo ? v3(0.85, 0.25, 0.7) : v3(0.45, 0.3, 1);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, pole);
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(-pole.x, pole.y, pole.z));
+        let handCenter;
+        if (isSumo) {
+          handCenter = v3(0, b.pelvis.y - 0.16, b.pelvis.z + 0.18);
+        } else {
+          handCenter = b.chest.clone().add(v3(0, -0.06, 0.24));
+        }
+        const haL = handCenter.clone().add(v3(0.055, 0, 0)), haR = handCenter.clone().add(v3(-0.055, 0, 0));
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.5, -0.4, 0.5));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.5, -0.4, 0.5));
+        orientDumbbell(dbC, handCenter, v3(0, 1, 0));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(isSumo ? 0.08 : 0.02, -0.015, 0.11)), toeR: ankleR.clone().add(v3(isSumo ? -0.08 : -0.02, -0.015, 0.11)) };
+        phase = s > 0.8 ? 'ค้างล่างสุด' : t < 0.5 ? 'ย่อสะโพกลง' : 'ดันพื้นยืนขึ้น';
+      } else if (key === 'reverse_lunge' || key === 'bulgarian_split_squat') {
+        const isBul = key === 'bulgarian_split_squat';
+        if (isBul) { bench.visible = true; bench.position.set(0, BENCH_TOP_Y / 2, -0.68); }
+        const frontFoot = v3(0.14, FOOT_RADIUS, isBul ? 0.22 : 0.15);
+        const rearFoot = isBul ? v3(-0.14, BENCH_TOP_Y + 0.04, -0.62) : v3(-0.14, FOOT_RADIUS, 0.15 - s * 0.73);
+        const hipY = isBul ? 0.86 - s * 0.36 : 0.86 - s * 0.35;
+        const b = stand(0, hipY, isBul ? 0.05 - s * 0.06 : -s * 0.16, isBul ? 0.24 : 0.08);
+        const knL = solveIK2Bone(b.hipL, frontFoot, THIGH_LEN, SHIN_LEN, v3(0.1, 0.2, 1));
+        const knR = solveIK2Bone(b.hipR, rearFoot, THIGH_LEN, SHIN_LEN, v3(0, -0.4, 0.8));
+        if (knR.y < 0.07) knR.y = 0.07;
+        const haL = b.shL.clone().add(v3(0.05, -0.54, 0.02));
+        const haR = b.shR.clone().add(v3(-0.05, -0.54, 0.02));
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.4, 0, -0.5));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.4, 0, -0.5));
+        orientDumbbell(dbL, haL, v3(0, 0, 1)); orientDumbbell(dbR, haR, v3(0, 0, 1));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL: frontFoot, ankleR: rearFoot, toeL: frontFoot.clone().add(v3(0, -0.015, 0.12)), toeR: rearFoot.clone().add(v3(0, -0.015, -0.10)) };
+        phase = s > 0.8 ? 'ค้างล่างสุด' : t < 0.5 ? 'ย่อเข่าลงตรงๆ' : 'ดันส้นเท้าหน้าขึ้น';
+      } else if (key === 'rdl') {
+        const b = stand(0, 0.86 - s * 0.08, -s * 0.24, s * 1.22);
+        const ankleL = v3(0.13, FOOT_RADIUS, 0.04), ankleR = v3(-0.13, FOOT_RADIUS, 0.04);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0.1, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0.1, 1));
+        const haL = v3(0.16, Math.max(0.34, b.shL.y - 0.54), 0.14);
+        const haR = v3(-0.16, Math.max(0.34, b.shR.y - 0.54), 0.14);
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.2, 0.2, -0.6));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.2, 0.2, -0.6));
+        orientDumbbell(dbL, haL, v3(1, 0, 0)); orientDumbbell(dbR, haR, v3(1, 0, 0));
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, 0.12)), toeR: ankleR.clone().add(v3(0, -0.015, 0.12)) };
+        phase = s > 0.8 ? 'ยืดขาหลังค้าง' : t < 0.5 ? 'พับสะโพกไปหลัง' : 'ดันสะโพกยืนตรง';
+      } else if (key === 'calf_raise' || key === 'single_leg_calf_raise') {
+        const isOne = key === 'single_leg_calf_raise';
+        const lift = s * 0.09;
+        const b = stand(0, STANDING_HIP_Y + lift, 0, 0);
+        const ankleL = isOne ? v3(0.10, 0.22 + lift, -0.18) : v3(0.13, FOOT_RADIUS + lift, 0);
+        const ankleR = v3(isOne ? -0.06 : -0.13, FOOT_RADIUS + lift, 0);
+        const knL = solveIK2Bone(b.hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const knR = solveIK2Bone(b.hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 0, 1));
+        const haL = b.shL.clone().add(v3(0.05, -0.54, 0));
+        const haR = b.shR.clone().add(v3(-0.05, -0.54, 0));
+        const elL = solveIK2Bone(b.shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.3, 0, -0.5));
+        const elR = solveIK2Bone(b.shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.3, 0, -0.5));
+        if (!isOne) { orientDumbbell(dbL, haL, v3(0, 0, 1)); orientDumbbell(dbR, haR, v3(0, 0, 1)); }
+        J = { ...b, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, isOne ? -0.03 : -lift - 0.02, 0.09)), toeR: ankleR.clone().add(v3(0, -lift - 0.02, 0.09)) };
+        phase = s > 0.8 ? 'ค้างด้านบน' : t < 0.5 ? 'เขย่งขึ้น' : 'ลดส้นเท้าช้าๆ';
+      } else if (key === 'weighted_crunch') {
+        autoFloor = true;
+        const pelvis = v3(0, 0.09, -0.12);
+        const lowAng = s * 0.20;
+        const upAng = s * 0.72;
+        const midSpine = pelvis.clone().add(v3(0, Math.sin(lowAng) * TORSO_LOWER_LEN, Math.cos(lowAng) * TORSO_LOWER_LEN));
+        const chest = midSpine.clone().add(v3(0, Math.sin(upAng) * TORSO_UPPER_LEN, Math.cos(upAng) * TORSO_UPPER_LEN));
+        const neck = chest.clone().add(v3(0, Math.sin(upAng + 0.2) * NECK_LEN, Math.cos(upAng + 0.2) * NECK_LEN));
+        const head = neck.clone().add(v3(0, Math.sin(upAng + 0.25) * HEAD_RADIUS, Math.cos(upAng + 0.25) * HEAD_RADIUS));
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0));
+        const shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0));
+        const hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const ankleL = v3(0.14, FOOT_RADIUS, -0.62), ankleR = v3(-0.14, FOOT_RADIUS, -0.62);
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const normal = v3(0, Math.cos(upAng), -Math.sin(upAng)).normalize();
+        const pCenter = chest.clone().addScaledVector(normal, 0.14).addScaledVector(v3(0, Math.sin(upAng), Math.cos(upAng)), -0.05);
+        plate.visible = true;
+        plate.position.copy(pCenter);
+        plate.quaternion.setFromUnitVectors(UP, normal);
+        const haL = pCenter.clone().add(v3(0.11, 0, 0)), haR = pCenter.clone().add(v3(-0.11, 0, 0));
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.5, 0.2, -0.6));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.5, 0.2, -0.6));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, -0.015, -0.11)), toeR: ankleR.clone().add(v3(0, -0.015, -0.11)) };
+        headLook = normal;
+        phase = s > 0.8 ? 'ค้างเกร็งท้อง' : t < 0.5 ? 'ม้วนซี่โครงขึ้น' : 'ลดสะบักช้าๆ';
+      } else if (key === 'lying_leg_raise') {
+        autoFloor = true;
+        const pelvis = v3(0, 0.09, 0.02);
+        const midSpine = v3(0, 0.09, 0.26);
+        const chest = v3(0, 0.09, 0.52);
+        const neck = v3(0, 0.09, 0.61);
+        const head = v3(0, 0.11, 0.71);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0)), shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const ang = 0.05 + s * 1.48;
+        const legLen = THIGH_LEN + SHIN_LEN - 0.02;
+        const ankleL = v3(0.095, Math.max(0.11, pelvis.y + Math.sin(ang) * legLen), pelvis.z - Math.cos(ang) * legLen);
+        const ankleR = v3(-0.095, ankleL.y, ankleL.z);
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const haL = v3(0.28, 0.03, 0.04), haR = v3(-0.28, 0.03, 0.04);
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.6, 0, 0));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.6, 0, 0));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0.06, -0.05)), toeR: ankleR.clone().add(v3(0, 0.06, -0.05)) };
+        headLook = v3(0, 1, 0);
+        phase = s > 0.8 ? 'ค้างด้านบน' : t < 0.5 ? 'ยกขาขึ้น' : 'ลดขาลงคุมช้า';
+      } else if (key === 'reverse_crunch') {
+        autoFloor = true;
+        const chest = v3(0, 0.09, 0.44);
+        const neck = v3(0, 0.09, 0.53);
+        const head = v3(0, 0.11, 0.63);
+        const pelvis = v3(0, 0.09 + s * 0.17, -0.04 + s * 0.14);
+        const midSpine = v3(0, 0.09 + s * 0.06, 0.20);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0)), shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const knL = v3(0.095, 0.48 + s * 0.12, -0.05 + s * 0.30);
+        const knR = v3(-0.095, knL.y, knL.z);
+        const ankleL = knL.clone().add(v3(0, 0.02, -0.34)), ankleR = knR.clone().add(v3(0, 0.02, -0.34));
+        const haL = v3(0.28, 0.03, 0.02), haR = v3(-0.28, 0.03, 0.02);
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(0.6, 0, 0));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-0.6, 0, 0));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0.05, -0.04)), toeR: ankleR.clone().add(v3(0, 0.05, -0.04)) };
+        headLook = v3(0, 1, 0);
+        phase = s > 0.8 ? 'ค้างเกร็งท้องล่าง' : t < 0.5 ? 'ม้วนสะโพกขึ้น' : 'ลดสะโพกลงช้าๆ';
+      } else if (key === 'russian_twist') {
+        autoFloor = true;
+        const pelvis = v3(0, 0.09, -0.06);
+        const dirT = v3(0, Math.cos(0.75), -Math.sin(0.75)).normalize();
+        const midSpine = pelvis.clone().addScaledVector(dirT, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(dirT, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(dirT, NECK_LEN);
+        const head = neck.clone().addScaledVector(dirT, HEAD_RADIUS);
+        const yaw = s2 * 0.72;
+        const right = v3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const fwd = v3(Math.sin(yaw), 0, Math.cos(yaw));
+        const shL = chest.clone().addScaledVector(right, SHOULDER_HALF_W);
+        const shR = chest.clone().addScaledVector(right, -SHOULDER_HALF_W);
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const ankleL = v3(0.11, 0.14, 0.56), ankleR = v3(-0.11, 0.14, 0.56);
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const handC = chest.clone().addScaledVector(fwd, 0.34).add(v3(0, -0.08, 0));
+        const haL = handC.clone().addScaledVector(right, 0.055), haR = handC.clone().addScaledVector(right, -0.055);
+        const elL = solveIK2Bone(shL, haL, UPPER_ARM_LEN, FOREARM_LEN, v3(right.x * 0.5, -0.5, fwd.z * 0.3));
+        const elR = solveIK2Bone(shR, haR, UPPER_ARM_LEN, FOREARM_LEN, v3(-right.x * 0.5, -0.5, fwd.z * 0.3));
+        orientDumbbell(dbC, handC, right);
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0.06, 0.05)), toeR: ankleR.clone().add(v3(0, 0.06, 0.05)) };
+        phase = s2 >= 0 ? 'บิดลำตัวซ้าย' : 'บิดลำตัวขวา';
+      } else if (key === 'plank') {
+        const sway = Math.sin(t * Math.PI * 2) * 0.008;
+        const footMid = v3(0, 0.03, -1.02);
+        const bodyDir = v3(0, 0.33 + sway - 0.03, 0.38 - (-1.02)).normalize();
+        const hipMid = footMid.clone().addScaledVector(bodyDir, SHIN_LEN + THIGH_LEN);
+        const midSpine = hipMid.clone().addScaledVector(bodyDir, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(bodyDir, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(bodyDir, NECK_LEN);
+        const head = neck.clone().addScaledVector(bodyDir, HEAD_RADIUS);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0)), shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = hipMid.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = hipMid.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const elL = v3(0.16, 0.035, 0.38), elR = v3(-0.16, 0.035, 0.38);
+        const haL = v3(0.16, 0.035, 0.63), haR = v3(-0.16, 0.035, 0.63);
+        const ankleL = v3(0.10, 0.03, -1.02), ankleR = v3(-0.10, 0.03, -1.02);
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, -1, 0.2));
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, -1, 0.2));
+        J = { pelvis: hipMid, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0, -0.08)), toeR: ankleR.clone().add(v3(0, 0, -0.08)) };
+        headLook = v3(0, -1, 0.2);
+        phase = 'ค้างเกร็งแกนกลาง';
+      } else if (key === 'side_plank') {
+        const sway = Math.sin(t * Math.PI * 2) * 0.008;
+        const footMid = v3(0, 0.055, -0.82);
+        const bodyDir = v3(0, 0.44 + sway - 0.055, 0.46 - (-0.82)).normalize();
+        const hipMid = footMid.clone().addScaledVector(bodyDir, SHIN_LEN + THIGH_LEN);
+        const midSpine = hipMid.clone().addScaledVector(bodyDir, TORSO_LOWER_LEN);
+        const chest = midSpine.clone().addScaledVector(bodyDir, TORSO_UPPER_LEN);
+        const neck = chest.clone().addScaledVector(bodyDir, NECK_LEN);
+        const head = neck.clone().addScaledVector(bodyDir, HEAD_RADIUS);
+        const shR = chest.clone().add(v3(0, -SHOULDER_HALF_W * 0.85, 0));
+        const shL = chest.clone().add(v3(0, SHOULDER_HALF_W * 0.85, 0));
+        const hipR = hipMid.clone().add(v3(0, -HIP_HALF_W * 0.8, 0));
+        const hipL = hipMid.clone().add(v3(0, HIP_HALF_W * 0.8, 0));
+        const elR = v3(0, 0.035, chest.z - 0.02);
+        const haR = v3(0.28, 0.035, chest.z - 0.02);
+        const haL = shL.clone().add(v3(0, 0.48, 0));
+        const elL = shL.clone().add(v3(0, 0.24, 0));
+        const ankleR = v3(0, 0.055, -0.82), ankleL = v3(0, 0.125, -0.82);
+        const knR = hipR.clone().lerp(ankleR, 0.5), knL = hipL.clone().lerp(ankleL, 0.5);
+        J = { pelvis: hipMid, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0.08, 0, -0.02)), toeR: ankleR.clone().add(v3(0.08, 0, -0.02)) };
+        headLook = v3(1, 0, 0);
+        phase = 'ค้างเกร็งข้างท้อง';
+      } else if (key === 'dead_bug') {
+        autoFloor = true;
+        const pelvis = v3(0, 0.08, -0.04);
+        const midSpine = v3(0, 0.08, 0.20);
+        const chest = v3(0, 0.08, 0.46);
+        const neck = v3(0, 0.08, 0.55);
+        const head = v3(0, 0.10, 0.65);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0)), shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const a = Math.max(0, s2), b = Math.max(0, -s2);
+        const haL = v3(0.19, 0.60 - a * 0.46, 0.46 + a * 0.46);
+        const haR = v3(-0.19, 0.60 - b * 0.46, 0.46 + b * 0.46);
+        const elL = shL.clone().lerp(haL, 0.5), elR = shR.clone().lerp(haR, 0.5);
+        const ankleR = v3(-0.10, 0.48 - a * 0.35, -0.44 - a * 0.42);
+        const ankleL = v3(0.10, 0.48 - b * 0.35, -0.44 - b * 0.42);
+        const knR = solveIK2Bone(hipR, ankleR, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        const knL = solveIK2Bone(hipL, ankleL, THIGH_LEN, SHIN_LEN, v3(0, 1, 0));
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0.06, -0.05)), toeR: ankleR.clone().add(v3(0, 0.06, -0.05)) };
+        headLook = v3(0, 1, 0);
+        phase = s2 >= 0 ? 'เหยียดแขนซ้าย + ขาขวา' : 'เหยียดแขนขวา + ขาซ้าย';
+      } else {
+        autoFloor = true;
+        const br = Math.sin(t * Math.PI * 2) * 0.01;
+        const pelvis = v3(0, 0.08, -0.04);
+        const midSpine = v3(0, 0.12 + br, 0.18);
+        const chest = v3(0, 0.24 + br, 0.40);
+        const neck = v3(0, 0.29 + br, 0.48);
+        const head = v3(0, 0.35 + br, 0.56);
+        const shL = chest.clone().add(v3(SHOULDER_HALF_W, 0, 0)), shR = chest.clone().add(v3(-SHOULDER_HALF_W, 0, 0));
+        const hipL = pelvis.clone().add(v3(HIP_HALF_W, 0, 0)), hipR = pelvis.clone().add(v3(-HIP_HALF_W, 0, 0));
+        const haL = v3(0.18, 0.42 + br, 0.90), haR = v3(-0.18, 0.42 + br, 0.90);
+        const elL = shL.clone().lerp(haL, 0.5), elR = shR.clone().lerp(haR, 0.5);
+        const ankleL = v3(0.09, 0.22 + br, -0.84), ankleR = v3(-0.09, 0.22 + br, -0.84);
+        const knL = hipL.clone().lerp(ankleL, 0.5), knR = hipR.clone().lerp(ankleR, 0.5);
+        J = { pelvis, midSpine, chest, neck, head, shL, shR, hipL, hipR, elL, elR, haL, haR, knL, knR, ankleL, ankleR, toeL: ankleL.clone().add(v3(0, 0.05, -0.05)), toeR: ankleR.clone().add(v3(0, 0.05, -0.05)) };
+        headLook = v3(0, 1, 0.3);
+        phase = 'ค้างเกร็ง Hollow Body';
+      }
+
+      if (autoFloor) {
+        let minY = 999;
+        Object.values(J).forEach((p) => { if (p.y < minY) minY = p.y; });
+        if (minY < 0.02) {
+          const lift = 0.02 - minY;
+          Object.values(J).forEach((p) => { p.y += lift; });
+        }
+      }
+
+      Object.keys(E3D.joints).forEach((n) => {
+        if (J[n]) E3D.joints[n].position.copy(J[n]);
+      });
+      E3D.joints.head.lookAt(J.head.clone().add(headLook));
+
+      placeBone(E3D.bones.pelvisBar, J.hipL, J.hipR);
+      placeBone(E3D.bones.torsoLower, J.pelvis, J.midSpine);
+      placeBone(E3D.bones.torsoUpper, J.midSpine, J.chest);
+      placeBone(E3D.bones.shoulderBar, J.shL, J.shR);
+      placeBone(E3D.bones.neck, J.chest, J.neck);
+      placeBone(E3D.bones.upperArmL, J.shL, J.elL);
+      placeBone(E3D.bones.upperArmR, J.shR, J.elR);
+      placeBone(E3D.bones.foreArmL, J.elL, J.haL);
+      placeBone(E3D.bones.foreArmR, J.elR, J.haR);
+      placeBone(E3D.bones.thighL, J.hipL, J.knL);
+      placeBone(E3D.bones.thighR, J.hipR, J.knR);
+      placeBone(E3D.bones.shinL, J.knL, J.ankleL);
+      placeBone(E3D.bones.shinR, J.knR, J.ankleR);
+      placeBone(E3D.bones.footL, J.ankleL, J.toeL);
+      placeBone(E3D.bones.footR, J.ankleR, J.toeR);
+
+      const lbl = document.getElementById('vp-phase');
+      if (lbl) lbl.textContent = phase;
+      const bar = document.getElementById('vp-progress-bar');
+      if (bar) bar.style.width = `${(t * 100).toFixed(1)}%`;
+    }
+
+    function updateCamera() {
+      const { theta, phi, radius, targetY } = E3D.cam;
+      E3D.camera.position.set(
+        radius * Math.sin(phi) * Math.sin(theta),
+        targetY + radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.cos(theta)
+      );
+      E3D.camera.lookAt(0, targetY, 0);
+    }
+
+    function loop3D(now) {
+      if (!E3D.key) return;
+      const dt = Math.min(0.05, (now - E3D.lastTs) / 1000);
+      E3D.lastTs = now;
+      if (E3D.playing) E3D.cycle = (E3D.cycle + dt * 0.42 * E3D.speed) % 1;
+      solvePose(E3D.key, E3D.cycle);
+      updateCamera();
+      E3D.renderer.render(E3D.scene, E3D.camera);
+      E3D.raf = requestAnimationFrame(loop3D);
+    }
+
+    function open3DModal(key) {
+      const ex = EXERCISES[key];
+      if (!ex) return;
+      document.getElementById('m3d-title').textContent = ex.name;
+      document.getElementById('m3d-primary').textContent = ex.primary;
+      document.getElementById('m3d-secondary').textContent = ex.secondary || '—';
+      document.getElementById('m3d-breath').textContent = ex.breath;
+      document.getElementById('m3d-yt').href = `https://www.youtube.com/results?search_query=how+to+do+${encodeURIComponent(ex.en)}+proper+form`;
+      document.getElementById('m3d-cues').innerHTML = ex.cues.map((c, i) =>
+        `<div class="row gap-2 text-xs" style="align-items:flex-start;"><span class="ex-idx">${i + 1}</span><span>${c}</span></div>`
+      ).join('');
+      const hw = document.getElementById('m3d-hold-wrap');
+      hw.style.display = ex.isHold ? 'block' : 'none';
+      if (ex.isHold) document.getElementById('m3d-hold-btn').textContent = `⏱ เริ่มจับเวลาค้างท่า (${ex.holdSec} วิ)`;
+
+      document.getElementById('modal-3d').classList.add('show');
+
+      if (!E3D.ok) {
+        document.getElementById('viewport-3d').innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:16px;text-align:center;" class="text-xs muted"><div>⚠️ ไม่สามารถโหลด Three.js ได้ในขณะนี้</div><div>กดปุ่ม YouTube ด้านล่างเพื่อดูคลิปคนจริงได้เลยครับ</div></div>`;
+        return;
+      }
+      init3D();
+      resize3D();
+      E3D.key = key;
+      E3D.cycle = 0;
+      E3D.playing = true;
+      document.getElementById('m3d-play').textContent = '⏸ หยุดชั่วคราว';
+      highlightMuscles(key);
+      setCamPreset('iso');
+      E3D.lastTs = performance.now();
+      cancelAnimationFrame(E3D.raf);
+      E3D.raf = requestAnimationFrame(loop3D);
+    }
+
+    function close3DModal() {
+      document.getElementById('modal-3d').classList.remove('show');
+      cancelAnimationFrame(E3D.raf);
+      E3D.raf = null;
+      E3D.key = null;
+    }
+
+    function setCamPreset(preset) {
+      if (preset === 'front') E3D.cam = { theta: 0, phi: 1.32, radius: 3.5, targetY: 0.72 };
+      else if (preset === 'side') E3D.cam = { theta: Math.PI / 2, phi: 1.32, radius: 3.5, targetY: 0.65 };
+      else if (preset === 'top') E3D.cam = { theta: 0.12, phi: 0.30, radius: 4.1, targetY: 0.35 };
+      else E3D.cam = { theta: 0.72, phi: 1.18, radius: 3.6, targetY: 0.68 };
+      document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('btn-active-pill', b.dataset.cam === preset));
+    }
+
+    function zoom3D(delta) { E3D.cam.radius = Math.max(1.8, Math.min(6.4, E3D.cam.radius + delta)); }
+    function toggle3DPlay() { E3D.playing = !E3D.playing; document.getElementById('m3d-play').textContent = E3D.playing ? '⏸ หยุดชั่วคราว' : '▶ เล่นต่อ'; }
+    function set3DSpeed(spd) {
+      E3D.speed = spd;
+      document.querySelectorAll('[data-spd]').forEach((b) => b.classList.toggle('btn-active-pill', Number(b.dataset.spd) === spd));
+    }
+    function startHoldFromModal() {
+      if (!E3D.key) return;
+      const ex = EXERCISES[E3D.key], key = E3D.key;
+      close3DModal();
+      startHold(key, ex.holdSec || 45);
+    }
+
+    function updateChrome() {
+      const w = latestWeight();
+      const bmi = (w / Math.pow(state.profile.height / 100, 2)).toFixed(1);
+      document.getElementById('header-sub').textContent = `${state.profile.height} ซม. · ${w} กก. · BMI ${bmi}`;
+      document.getElementById('week-pills').innerHTML = [1, 2, 3, 4].map((wk) =>
+        `<button class="week-pill ${state.week === wk ? 'active' : ''}" onclick="setWeek(${wk})">W${wk}</button>`
+      ).join('');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+      updateCloudPill();
+    }
+    function setWeek(w) { state.week = w; swapMode = false; swapFrom = null; save(); render(); toast(`สัปดาห์ที่ ${w}: ${WEEK_GUIDES[w].badge}`, '📅'); }
+    function switchTab(t) { state.tab = t; swapMode = false; swapFrom = null; save(); render(); window.scrollTo(0, 0); }
+
+    function render() {
+      updateChrome();
+      const main = document.getElementById('app-main');
+      if (state.tab === 'home') main.innerHTML = viewHome();
+      else if (state.tab === 'workout') main.innerHTML = viewWorkout();
+      else if (state.tab === 'nutrition') main.innerHTML = viewNutrition();
+      else main.innerHTML = viewProgress();
+    }
+
+    function viewHome() {
+      const wk = state.week, g = WEEK_GUIDES[wk];
+      const nut = getNut(todayISO());
+      const kcal = Math.round(nut.meals.reduce((s, m) => s + Number(m.kcal || 0), 0));
+      const prot = Math.round(nut.meals.reduce((s, m) => s + Number(m.protein || 0), 0));
+      const pct = (v, t) => Math.min(100, Math.round((v / t) * 100));
+      const sched = state.schedules[wk] || [...DEFAULT_SCHEDULE];
+      const dMap = state.doneDays[wk] || {};
+      const tIdx = todayIdx();
+      const todayProg = PROGRAMS[sched[tIdx]] || PROGRAMS.rest;
+
+      return `
+        <div class="col gap-3">
+          <div class="hero">
+            <div class="between mb-2">
+              <span class="text-xs muted">โปรแกรม Lean Bulk 4 สัปดาห์</span>
+              <span class="badge badge-yellow">W${wk} · ${g.badge}</span>
+            </div>
+            <div class="text-base bold">${g.title}</div>
+            <div class="text-xs muted mt-1" style="line-height:1.5;">${g.desc}</div>
+            <button class="btn btn-primary w-full mt-3" onclick="openDay(${tIdx})">เริ่มฝึกวันนี้ (${todayProg.short})</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" onclick="switchTab('nutrition')" style="cursor:pointer;">
+              <div class="between text-xs mb-1"><span class="muted">พลังงาน</span><span class="bold text-yellow tabular">${kcal}/${state.profile.kcalTarget}</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct(kcal, state.profile.kcalTarget)}%;background:var(--yellow);"></div></div>
+              <div class="text-xs muted mt-1">เป้า 2,400–2,700 kcal</div>
+            </div>
+            <div class="card" onclick="switchTab('nutrition')" style="cursor:pointer;">
+              <div class="between text-xs mb-1"><span class="muted">โปรตีน</span><span class="bold text-blue tabular">${prot}/${state.profile.proteinTarget}g</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct(prot, state.profile.proteinTarget)}%;background:var(--blue-soft);"></div></div>
+              <div class="text-xs muted mt-1">เป้า 90–112 ก.</div>
+            </div>
+            <div class="card" onclick="switchTab('nutrition')" style="cursor:pointer;">
+              <div class="between text-xs mb-1"><span class="muted">น้ำดื่ม</span><span class="bold text-blue tabular">${(nut.waterMl / 1000).toFixed(1)}/2.5L</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct(nut.waterMl, state.profile.waterTarget)}%;background:var(--blue-soft);"></div></div>
+            </div>
+            <div class="card" onclick="switchTab('nutrition')" style="cursor:pointer;">
+              <div class="between text-xs mb-1"><span class="muted">การนอนหลับ</span><span class="bold text-green tabular">${nut.sleepHours || 0}/8 ชม.</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct(nut.sleepHours || 0, 8)}%;background:var(--green);"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="between mb-3">
+              <div>
+                <div class="text-sm bold">ตารางฝึกสัปดาห์ที่ ${wk}</div>
+                <div class="text-xs muted">${swapMode ? 'แตะวันที่ 2 เพื่อสลับตาราง' : 'แตะวันเพื่อเปิดโปรแกรมฝึก'}</div>
+              </div>
+              <button class="btn btn-sm ${swapMode ? 'btn-yellow' : 'btn-ghost'}" onclick="toggleSwap()">${swapMode ? '✕ ยกเลิก' : '⇄ สลับวันพัก (พละ/รด.)'}</button>
+            </div>
+            <div class="col gap-2">
+              ${sched.map((pid, idx) => {
+                const p = PROGRAMS[pid] || PROGRAMS.rest;
+                const cls = ['day-row', idx === tIdx ? 'today' : '', dMap[idx] ? 'done' : '', swapMode && swapFrom === idx ? 'selected' : ''].join(' ');
+                return `
+                  <div class="${cls}" onclick="clickDay(${idx})">
+                    <div class="row gap-2" style="min-width:0;">
+                      <div class="day-chip">${DAY_NAMES[idx].slice(0, 2)}</div>
+                      <div style="min-width:0;">
+                        <div class="text-sm bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${p.type === 'rest' ? 'var(--muted)' : 'var(--text)'};">${p.name}</div>
+                        <div class="text-xs muted">${p.duration}</div>
+                      </div>
+                    </div>
+                    <span class="text-xs bold ${dMap[idx] ? 'text-green' : 'muted'}">${swapMode ? '⇄' : dMap[idx] ? '✓ เสร็จ' : p.type !== 'rest' ? '›' : ''}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSwap() { swapMode = !swapMode; swapFrom = null; render(); }
+    function clickDay(idx) {
+      if (swapMode) {
+        if (swapFrom === null) { swapFrom = idx; render(); return; }
+        const sc = state.schedules[state.week];
+        [sc[swapFrom], sc[idx]] = [sc[idx], sc[swapFrom]];
+        const dm = state.doneDays[state.week] || {};
+        [dm[swapFrom], dm[idx]] = [dm[idx], dm[swapFrom]];
+        state.doneDays[state.week] = dm;
+        swapMode = false; swapFrom = null; save(); render(); toast('สลับวันพักเรียบร้อย', '⇄');
+        return;
+      }
+      openDay(idx);
+    }
+    function openDay(idx) {
+      const pid = (state.schedules[state.week] || DEFAULT_SCHEDULE)[idx];
+      if (!pid || PROGRAMS[pid].type === 'rest') return toast('วันนี้เป็นวันพัก พักผ่อนให้เต็มที่ครับ', '😌');
+      state.program = pid;
+      if (!workoutStart) workoutStart = Date.now();
+      switchTab('workout');
+    }
+
+    function viewWorkout() {
+      const wk = state.week, pid = state.program, prog = PROGRAMS[pid] || PROGRAMS.upperA;
+      const wKey = `${wk}_${pid}`, wState = state.warmups[wKey] || {};
+      const wDone = Object.values(wState).filter(Boolean).length;
+      const keys = ['upperA', 'lowerA', 'upperB', 'lowerB', 'absC'];
+
+      return `
+        <div class="col gap-3">
+          <div class="tabs-scroll">
+            ${keys.map((k) => `<button class="pill-tab ${k === pid ? 'active' : ''}" onclick="setProgram('${k}')">${PROGRAMS[k].short}</button>`).join('')}
+          </div>
+
+          <details class="warmup">
+            <summary>
+              <span>🔥 วอร์มอัป 5 นาที (${wDone}/${WARMUP_ITEMS.length})</span>
+              <span class="muted">▾</span>
+            </summary>
+            <div class="warmup-body">
+              ${WARMUP_ITEMS.map((item, i) => `
+                <label class="row gap-2 text-xs" style="color:${wState[i] ? 'var(--muted)' : 'var(--text)'};text-decoration:${wState[i] ? 'line-through' : 'none'};">
+                  <input type="checkbox" ${wState[i] ? 'checked' : ''} onchange="toggleWarmup(${i})" style="width:16px;height:16px;accent-color:var(--green);" />
+                  <span>${item}</span>
+                </label>
+              `).join('')}
+            </div>
+          </details>
+
+          <div class="col gap-3">
+            ${prog.list.map((exKey, idx) => renderExCard(exKey, idx, wk, pid)).join('')}
+          </div>
+
+          <button class="btn btn-green w-full" style="padding:13px;font-size:14px;" onclick="finishWorkout()">✓ บันทึกจบการฝึกวันนี้</button>
+        </div>
+      `;
+    }
+
+    function renderExCard(exKey, idx, wk, pid) {
+      const ex = EXERCISES[exKey];
+      const logs = getLogs(wk, pid, exKey);
+      const prev = wk > 1 ? (state.logs[wk - 1]?.[pid]?.[exKey] || []).filter((s) => s.done && s.reps) : [];
+      const allDone = logs.every((s) => s.done);
+      const hs = holdState[exKey];
+
+      return `
+        <div class="ex-card ${allDone ? 'all-done' : ''}">
+          <div class="between" style="align-items:flex-start;">
+            <div style="min-width:0;flex:1;">
+              <div class="row gap-2">
+                <span class="ex-idx">${idx + 1}</span>
+                <span class="text-sm bold" style="line-height:1.25;">${ex.name}</span>
+              </div>
+              <div class="row gap-1 mt-1" style="flex-wrap:wrap;">
+                <span class="badge badge-yellow">${ex.primary}</span>
+                <span class="text-xs muted"><b style="color:var(--text);">${ex.sets} × ${ex.target}</b></span>
+              </div>
+            </div>
+            <button class="btn btn-yellow btn-sm" onclick="open3DModal('${exKey}')" style="flex-shrink:0;">🧊 ดูท่า 3D</button>
+          </div>
+
+          ${prev.length ? `<div class="text-xs muted tabular">สัปดาห์ก่อน: ${prev.map((s) => `${s.weight}×${s.reps}`).join(', ')}</div>` : ''}
+
+          ${ex.isHold ? `
+            <div class="hold-box">
+              <div class="text-xs">จับเวลาค้างท่า: <b id="hold-${exKey}" class="text-yellow tabular">${hs ? `${hs.left} วิ${hs.paused ? ' (พัก)' : ''}` : `${ex.holdSec} วิ`}</b></div>
+              <div class="row gap-1">
+                ${hs
+                  ? `<button class="btn btn-primary btn-sm" onclick="toggleHoldPause('${exKey}')">${hs.paused ? 'ต่อ' : 'พัก'}</button><button class="btn btn-ghost btn-sm" onclick="resetHold('${exKey}')">รีเซ็ต</button>`
+                  : `<button class="btn btn-yellow btn-sm" onclick="startHold('${exKey}', ${ex.holdSec})">▶ เริ่ม</button><button class="btn btn-ghost btn-sm" onclick="startHold('${exKey}', 45)">45ว</button><button class="btn btn-ghost btn-sm" onclick="startHold('${exKey}', 60)">60ว</button>`
+                }
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="col gap-1">
+            <div class="row between text-xs muted" style="padding:0 6px;">
+              <span style="width:32px;text-align:center;">เซ็ต</span>
+              <span style="flex:1;text-align:center;">น้ำหนัก (กก.)</span>
+              <span style="flex:1;text-align:center;">${ex.unit}</span>
+              <span style="width:44px;text-align:center;">เสร็จ</span>
+            </div>
+            ${logs.map((s, si) => `
+              <div class="set-row ${s.done ? 'done' : ''}">
+                <div class="text-xs bold tabular ${s.done ? 'text-green' : 'muted'}" style="text-align:center;">${si + 1}</div>
+                <input class="input input-center tabular" type="text" value="${s.weight}" onchange="editSet('${exKey}', ${si}, 'weight', this.value)" />
+                <input class="input input-center tabular" type="number" value="${s.reps}" placeholder="${ex.unit}" onchange="editSet('${exKey}', ${si}, 'reps', this.value)" />
+                <button class="check-btn" onclick="toggleSet('${exKey}', ${si}, ${ex.rest})">✓</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setProgram(pid) { state.program = pid; if (!workoutStart) workoutStart = Date.now(); save(); render(); }
+    function toggleWarmup(i) {
+      const k = `${state.week}_${state.program}`;
+      state.warmups[k] ||= {};
+      state.warmups[k][i] = !state.warmups[k][i];
+      save(); render();
+    }
+    function editSet(exKey, si, field, val) { getLogs(state.week, state.program, exKey)[si][field] = val.trim(); save(); }
+    function toggleSet(exKey, si, rest) {
+      const logs = getLogs(state.week, state.program, exKey);
+      logs[si].done = !logs[si].done;
+      if (!workoutStart) workoutStart = Date.now();
+      save();
+      if (logs[si].done) startRest(rest || 60);
+      render();
+    }
+
+    function startHold(exKey, sec) {
+      clearInterval(holdTimers[exKey]);
+      holdState[exKey] = { left: sec, paused: false };
+      render();
+      holdTimers[exKey] = setInterval(() => {
+        const hs = holdState[exKey];
+        if (!hs || hs.paused) return;
+        hs.left--;
+        if (hs.left <= 0) {
+          clearInterval(holdTimers[exKey]); delete holdTimers[exKey]; delete holdState[exKey];
+          beep(980, 0.18, 3); toast('ครบเวลาค้างท่าแล้ว!', '⏱️'); render();
+        } else {
+          const el = document.getElementById(`hold-${exKey}`);
+          if (el) el.textContent = `${hs.left} วิ`;
+        }
+      }, 1000);
+    }
+    function toggleHoldPause(exKey) { if (holdState[exKey]) { holdState[exKey].paused = !holdState[exKey].paused; render(); } }
+    function resetHold(exKey) { clearInterval(holdTimers[exKey]); delete holdTimers[exKey]; delete holdState[exKey]; render(); }
+
+    function startRest(sec) {
+      clearInterval(restTimer);
+      restTotal = sec; restLeft = sec; restPaused = false;
+      document.getElementById('rest-bar').classList.add('show');
+      updateRestUI();
+      restTimer = setInterval(() => {
+        if (restPaused) return;
+        restLeft--;
+        if (restLeft <= 0) { stopRest(); beep(880, 0.16, 2); toast('หมดเวลาพัก ลุยเซ็ตต่อไปเลย!', '🔥'); }
+        else updateRestUI();
+      }, 1000);
+    }
+    function updateRestUI() {
+      document.getElementById('rest-sec').textContent = restLeft;
+      document.getElementById('rest-ring').setAttribute('stroke-dashoffset', String(113.1 * (1 - restLeft / restTotal)));
+      document.getElementById('rest-pause-btn').textContent = restPaused ? '▶' : '❚❚';
+    }
+    function adjustRest(d) { restLeft = Math.max(5, restLeft + d); restTotal = Math.max(restTotal, restLeft); updateRestUI(); }
+    function toggleRestPause() { restPaused = !restPaused; updateRestUI(); }
+    function stopRest() { clearInterval(restTimer); restTimer = null; document.getElementById('rest-bar').classList.remove('show'); }
+
+    function finishWorkout() {
+      const wk = state.week, pid = state.program, prog = PROGRAMS[pid];
+      let setsDone = 0, vol = 0;
+      prog.list.forEach((exKey) => {
+        const ex = EXERCISES[exKey];
+        getLogs(wk, pid, exKey).forEach((s) => {
+          if (s.done) {
+            setsDone++;
+            const w = parseFloat(s.weight), r = parseFloat(s.reps) || 0;
+            if (!isNaN(w) && ex.unit !== 'วิ') vol += w * r;
+          }
+        });
+      });
+      if (!setsDone) return toast('กรุณาติ๊กเสร็จอย่างน้อย 1 เซ็ตก่อนบันทึก', '⚠️');
+      const dur = workoutStart ? Math.max(1, Math.round((Date.now() - workoutStart) / 60000)) : 35;
+      state.history.unshift({ id: Date.now(), date: todayISO(), week: wk, programName: prog.name, setsDone, totalVolume: Math.round(vol), durationMin: dur });
+      const idx = (state.schedules[wk] || DEFAULT_SCHEDULE).indexOf(pid);
+      if (idx >= 0) { state.doneDays[wk] ||= {}; state.doneDays[wk][idx] = true; }
+      workoutStart = null; stopRest(); save(); beep(760, 0.14, 3);
+      toast(`บันทึกสำเร็จ: ${setsDone} เซ็ต`, '🏆');
+      switchTab('progress');
+    }
+
+    function viewNutrition() {
+      const date = state.nutDate, nut = getNut(date);
+      const kcal = Math.round(nut.meals.reduce((s, m) => s + Number(m.kcal || 0), 0));
+      const prot = Math.round(nut.meals.reduce((s, m) => s + Number(m.protein || 0), 0) * 10) / 10;
+      const pct = (v, t) => Math.min(100, Math.round((v / t) * 100));
+
+      return `
+        <div class="col gap-3">
+          <div class="card between">
+            <span class="text-sm bold">วันที่บันทึก</span>
+            <input type="date" class="input" style="width:auto;height:32px;" value="${date}" onchange="state.nutDate=this.value; save(); render();" />
+          </div>
+
+          <div class="card col gap-3">
+            <div>
+              <div class="between text-xs mb-1"><span>พลังงาน (โซน 2,400–2,700)</span><b class="text-yellow tabular">${kcal} / ${state.profile.kcalTarget} kcal</b></div>
+              <div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:${pct(kcal, state.profile.kcalTarget)}%;background:var(--yellow);"></div></div>
+            </div>
+            <div>
+              <div class="between text-xs mb-1"><span>โปรตีน (โซน 90–112 ก.)</span><b class="text-blue tabular">${prot} / ${state.profile.proteinTarget} ก.</b></div>
+              <div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:${pct(prot, state.profile.proteinTarget)}%;background:var(--blue-soft);"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="text-sm bold mb-2">เพิ่มด่วน (เมนูงบนักเรียนไทย)</div>
+            <div class="food-grid">
+              ${QUICK_FOODS.map((f) => `
+                <button class="food-btn" onclick="addQuick('${f.id}')">
+                  <div class="text-xs bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.emoji} ${f.name}</div>
+                  <div class="text-xs muted tabular mt-1"><span class="text-yellow">${f.kcal} kcal</span> · <span class="text-blue">${f.protein}g P</span></div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <form class="card col gap-2" onsubmit="addCustomFood(event)">
+            <div class="text-sm bold">เพิ่มเมนูเอง</div>
+            <input id="cf-name" class="input" required placeholder="ชื่ออาหาร" />
+            <div class="grid-2">
+              <input id="cf-kcal" class="input tabular" type="number" required placeholder="kcal" />
+              <input id="cf-prot" class="input tabular" type="number" step="0.1" required placeholder="โปรตีน (ก.)" />
+            </div>
+            <button type="submit" class="btn btn-primary w-full">+ บันทึกเมนู</button>
+          </form>
+
+          <div class="card col gap-2">
+            <div class="text-sm bold">รายการวันนี้ (${nut.meals.length})</div>
+            ${nut.meals.length
+              ? nut.meals.map((m) => `
+                <div class="between card-alt" style="padding:8px 10px;">
+                  <div><div class="text-xs bold">${m.name}</div><div class="text-xs muted tabular">${m.kcal} kcal · ${m.protein}g P</div></div>
+                  <button class="btn-danger btn-sm" onclick="delMeal(${m.id})">ลบ</button>
+                </div>
+              `).join('')
+              : `<div class="text-xs muted" style="text-align:center;padding:8px;">ยังไม่มีรายการอาหาร</div>`}
+          </div>
+
+          <div class="card col gap-2">
+            <div class="between">
+              <div><div class="text-sm bold">น้ำดื่ม</div><div class="text-xs text-blue bold tabular">${(nut.waterMl / 1000).toFixed(2)} / 2.50 ลิตร</div></div>
+              <div class="row gap-1">
+                <button class="btn btn-primary btn-sm" onclick="addWater(250)">+250ml</button>
+                <button class="btn btn-ghost btn-sm" onclick="addWater(500)">+500ml</button>
+                <button class="btn btn-danger btn-sm" onclick="resetWater()">รีเซ็ต</button>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct(nut.waterMl, state.profile.waterTarget)}%;background:var(--blue-soft);"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="between mb-2">
+              <span class="text-sm bold">การนอนหลับ (เป้า 7–8 ชม.)</span>
+              <b class="text-green tabular">${nut.sleepHours || 0} ชม.</b>
+            </div>
+            <input type="range" min="4" max="10" step="0.5" value="${nut.sleepHours || 7.5}" style="width:100%;accent-color:var(--green);" onchange="getNut(state.nutDate).sleepHours=Number(this.value); save(); render();" />
+          </div>
+        </div>
+      `;
+    }
+
+    function addQuick(id) {
+      const f = QUICK_FOODS.find((x) => x.id === id);
+      if (!f) return;
+      getNut(state.nutDate).meals.push({ id: Date.now() + Math.random(), name: f.name, kcal: f.kcal, protein: f.protein });
+      save(); render(); toast(`เพิ่ม ${f.name}`, f.emoji);
+    }
+    function addCustomFood(e) {
+      e.preventDefault();
+      getNut(state.nutDate).meals.push({
+        id: Date.now(), name: document.getElementById('cf-name').value.trim(),
+        kcal: Number(document.getElementById('cf-kcal').value), protein: Number(document.getElementById('cf-prot').value)
+      });
+      save(); render(); toast('เพิ่มเมนูเรียบร้อย');
+    }
+    function delMeal(id) { const n = getNut(state.nutDate); n.meals = n.meals.filter((m) => m.id !== id); save(); render(); }
+    function addWater(ml) { const n = getNut(state.nutDate); n.waterMl = Math.min(6000, (n.waterMl || 0) + ml); save(); render(); }
+    function resetWater() { getNut(state.nutDate).waterMl = 0; save(); render(); }
+
+    function viewProgress() {
+      const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+      const curW = latestWeight();
+      const diff = (curW - state.profile.startWeight).toFixed(2);
+      const totalSets = state.history.reduce((s, h) => s + Number(h.setsDone || 0), 0);
+
+      return `
+        <div class="col gap-3">
+          <div class="card col gap-3">
+            <div class="between">
+              <div>
+                <div class="text-sm bold">แนวโน้มน้ำหนัก Lean Bulk</div>
+                <div class="text-xs muted">เป้า +0.25–0.5 กก./สัปดาห์ (${state.profile.startWeight} → ${state.profile.targetWeight} กก.)</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="text-lg bold text-yellow tabular">${curW} กก.</div>
+                <div class="text-xs text-green tabular">${Number(diff) >= 0 ? '+' : ''}${diff} กก.</div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div id="chart-tip" class="chart-tooltip"></div>
+              ${renderWeightChart(sorted)}
+            </div>
+            <form class="row gap-2" onsubmit="addWeight(event)">
+              <input id="w-date" class="input" type="date" value="${todayISO()}" style="width:138px;" />
+              <input id="w-val" class="input tabular" type="number" step="0.05" required placeholder="กก." />
+              <button type="submit" class="btn btn-primary btn-sm" style="height:36px;padding:0 14px;">บันทึก</button>
+            </form>
+            <div class="col gap-1">
+              ${[...sorted].reverse().slice(0, 6).map((w) => `
+                <div class="between text-xs" style="padding:5px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+                  <span class="muted tabular">${w.date}</span>
+                  <div class="row gap-2">
+                    <b class="tabular">${w.weight} กก.</b>
+                    <button class="text-xs" style="color:#f87171;" onclick="delWeight('${w.date}')">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">ครั้งที่ฝึกทั้งหมด</div>
+              <div class="text-xl extrabold tabular">${state.history.length}</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div class="text-xs muted">เซ็ตที่ทำรวม</div>
+              <div class="text-xl extrabold text-blue tabular">${totalSets}</div>
+            </div>
+          </div>
+
+          <div class="card col gap-2">
+            <div class="text-sm bold">ประวัติการฝึก</div>
+            ${state.history.length
+              ? state.history.slice(0, 12).map((h) => `
+                <div class="between card-alt" style="padding:9px 10px;">
+                  <div><div class="text-xs bold">${h.programName}</div><div class="text-xs muted tabular">${h.date} · W${h.week} · ${h.durationMin} นาที</div></div>
+                  <div style="text-align:right;"><div class="text-xs bold text-green tabular">${h.setsDone} เซ็ต</div><div class="text-xs text-yellow tabular">${h.totalVolume} กก.</div></div>
+                </div>
+              `).join('')
+              : `<div class="text-xs muted" style="text-align:center;padding:10px;">ยังไม่มีประวัติการฝึก</div>`}
+          </div>
+
+          <div class="card col gap-2">
+            <div class="text-sm bold">ตั้งค่าโปรไฟล์</div>
+            <form class="col gap-2" onsubmit="saveSettings(event)">
+              <div class="grid-2">
+                <label class="text-xs muted">ส่วนสูง (ซม.)<input id="s-h" class="input tabular mt-1" type="number" value="${state.profile.height}" /></label>
+                <label class="text-xs muted">น้ำหนักเป้า (กก.)<input id="s-tw" class="input tabular mt-1" type="number" step="0.05" value="${state.profile.targetWeight}" /></label>
+                <label class="text-xs muted">เป้าพลังงาน (kcal)<input id="s-kc" class="input tabular mt-1" type="number" value="${state.profile.kcalTarget}" /></label>
+                <label class="text-xs muted">เป้าโปรตีน (ก.)<input id="s-pr" class="input tabular mt-1" type="number" value="${state.profile.proteinTarget}" /></label>
+              </div>
+              <label class="text-xs muted">น้ำหนักดัมเบลเริ่มต้น (กก.)<input id="s-db" class="input tabular mt-1" type="number" step="0.5" value="${state.profile.dumbbell}" /></label>
+              <button type="submit" class="btn btn-primary w-full">บันทึกการตั้งค่า</button>
+            </form>
+            <button class="btn btn-danger w-full mt-1" onclick="confirmReset()">รีเซ็ตข้อมูลทั้งหมด</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeightChart(weights) {
+      const W = 320, H = 140, pL = 34, pR = 14, pT = 16, pB = 22;
+      const startW = state.profile.startWeight, endTarget = state.profile.targetWeight;
+      const vals = weights.map((w) => Number(w.weight));
+      const minV = Math.min(...vals, startW) - 0.5;
+      const maxV = Math.max(...vals, endTarget) + 0.5;
+      const x = (i, n) => n <= 1 ? pL + 24 : pL + (i / (n - 1)) * (W - pL - pR);
+      const y = (v) => pT + ((maxV - v) / (maxV - minV)) * (H - pT - pB);
+      const pts = weights.map((w, i) => `${x(i, weights.length).toFixed(1)},${y(w.weight).toFixed(1)}`).join(' ');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto">
+          <line x1="${pL}" y1="${y(startW).toFixed(1)}" x2="${W - pR}" y2="${y(endTarget).toFixed(1)}" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.8" />
+          ${weights.length > 1 ? `<polyline points="${pts}" fill="none" stroke="#facc15" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+          ${weights.map((w, i) => {
+            const cx = x(i, weights.length).toFixed(1), cy = y(w.weight).toFixed(1);
+            return `<circle cx="${cx}" cy="${cy}" r="5" fill="#facc15" stroke="#0b1120" stroke-width="2" style="cursor:pointer;" onmouseenter="showTip(event,'${w.date}: ${w.weight} กก.')" onmouseleave="hideTip()" onclick="showTip(event,'${w.date}: ${w.weight} กก.')" />`;
+          }).join('')}
+          <text x="${pL - 5}" y="${pT + 4}" text-anchor="end" font-size="9" fill="#94a3b8">${maxV.toFixed(1)}</text>
+          <text x="${pL - 5}" y="${H - pB}" text-anchor="end" font-size="9" fill="#94a3b8">${minV.toFixed(1)}</text>
+          <text x="${W - pR}" y="${y(endTarget) - 6}" text-anchor="end" font-size="8.5" fill="#38bdf8">เป้า ${endTarget.toFixed(2)}</text>
+        </svg>
+      `;
+    }
+    function showTip(e, text) {
+      const tip = document.getElementById('chart-tip'), wrap = tip?.parentElement;
+      if (!tip || !wrap) return;
+      const r = wrap.getBoundingClientRect();
+      tip.textContent = text;
+      tip.style.left = `${Math.min(r.width - 110, Math.max(8, e.clientX - r.left - 40))}px`;
+      tip.style.top = `${Math.max(4, e.clientY - r.top - 28)}px`;
+      tip.style.display = 'block';
+    }
+    function hideTip() { const tip = document.getElementById('chart-tip'); if (tip) tip.style.display = 'none'; }
+
+    function addWeight(e) {
+      e.preventDefault();
+      const date = document.getElementById('w-date').value, weight = parseFloat(document.getElementById('w-val').value);
+      const ex = state.weights.find((w) => w.date === date);
+      if (ex) ex.weight = weight; else state.weights.push({ date, weight });
+      save(); render(); toast(`บันทึกน้ำหนัก ${weight} กก.`, '⚖️');
+    }
+    function delWeight(date) {
+      state.weights = state.weights.filter((w) => w.date !== date);
+      if (!state.weights.length) state.weights.push({ date: todayISO(), weight: state.profile.startWeight });
+      save(); render();
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      state.profile.height = Number(document.getElementById('s-h').value) || 175;
+      state.profile.targetWeight = Number(document.getElementById('s-tw').value) || 57.55;
+      state.profile.kcalTarget = Number(document.getElementById('s-kc').value) || 2550;
+      state.profile.proteinTarget = Number(document.getElementById('s-pr').value) || 105;
+      state.profile.dumbbell = Number(document.getElementById('s-db').value) || 5;
+      save(); render(); toast('บันทึกการตั้งค่าเรียบร้อย');
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lean-bulk-4w-${todayISO()}.json`;
+      a.click();
+    }
+    function handleImportJSON(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try { state = Object.assign(defaultState(), JSON.parse(ev.target.result)); save(); render(); toast('นำเข้าข้อมูลสำเร็จ'); }
+        catch (err) { toast('ไฟล์ไม่ถูกต้อง', '⚠️'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    }
+    function confirmReset() {
+      document.getElementById('modal-card').innerHTML = `
+        <div class="col gap-3">
+          <div class="text-base bold">ยืนยันรีเซ็ตข้อมูลทั้งหมด?</div>
+          <div class="text-xs muted">ประวัติการฝึก โภชนาการ และน้ำหนักจะถูกลบทั้งหมด</div>
+          <div class="grid-2">
+            <button class="btn btn-ghost" onclick="closeModal()">ยกเลิก</button>
+            <button class="btn btn-danger" onclick="doReset()">รีเซ็ต</button>
+          </div>
+        </div>`;
+      document.getElementById('modal-overlay').classList.add('show');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+    function doReset() { localStorage.removeItem(STORAGE_KEY); state = defaultState(); save(); closeModal(); render(); toast('รีเซ็ตข้อมูลแล้ว'); }
+
+    document.getElementById('modal-3d').addEventListener('click', (e) => { if (e.target.id === 'modal-3d') close3DModal(); });
+    document.getElementById('modal-overlay').addEventListener('click', (e) => { if (e.target.id === 'modal-overlay') closeModal(); });
+
+    window.addEventListener('load', () => { render(); initSupabaseAuth(); });
+  </script>
+</body>
+</html>
